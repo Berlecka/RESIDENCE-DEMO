@@ -41,7 +41,7 @@
     };
   </script>
 
-  <!-- Bibliothèque QRCode.js légère via CDN (avec fallback automatique intégré) -->
+  <!-- Bibliothèque QRCode.js utilisée EXCLUSIVEMENT dans l'espace Gérant (jamais en mode client) -->
   <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
 
   <style>
@@ -54,12 +54,11 @@
       -webkit-tap-highlight-color: transparent;
     }
 
-    /* Hauteur tactile minimale 44px garantie */
     .touch-target {
       min-height: 44px;
     }
 
-    /* Styles calendrier mensuel style éditorial */
+    /* Styles calendrier mensuel style éditorial (client) */
     .cal-day {
       min-height: 44px;
       display: flex;
@@ -121,15 +120,51 @@
       border-color: #DC2626 !important;
     }
 
-    /* Conteneur QR Code centré */
-    #qr-code-container img,
-    #qr-code-container canvas {
+    /* Styles calendrier Gérant */
+    .mgr-cal-day {
+      min-height: 44px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      border-radius: 4px;
+      font-size: 0.875rem;
+      font-weight: 700;
+      transition: all 0.15s ease;
+      cursor: pointer;
+      user-select: none;
+    }
+    .mgr-cal-free {
+      background-color: #FFFFFF;
+      color: #26292E;
+      border: 1px solid #E8EAED;
+    }
+    .mgr-cal-free:hover {
+      border-color: #EF5350;
+      background-color: #FDECEC;
+    }
+    .mgr-cal-blocked {
+      background-color: #EF5350;
+      color: #FFFFFF;
+      border: 1px solid #DC3F3C;
+    }
+    .mgr-cal-blocked:hover {
+      background-color: #DC3F3C;
+    }
+    .mgr-cal-past {
+      background-color: #F4F5F7;
+      color: #A0A6B0;
+      border: 1px solid #E8EAED;
+      opacity: 0.65;
+    }
+
+    #gerant-qr-container img,
+    #gerant-qr-container canvas {
       margin: 0 auto;
       display: block;
       border-radius: 4px;
     }
 
-    /* Scrollbar discrète */
     ::-webkit-scrollbar {
       width: 6px;
       height: 6px;
@@ -146,718 +181,615 @@
 <body class="bg-editorialBg text-editorialDark antialiased selection:bg-brandRed-soft selection:text-editorialDark">
 
   <!-- ===================================================================== -->
-  <!-- NAVIGATION GLOBALE STICKY (STYLE ÉDITORIAL MINIMALISTE)               -->
+  <!-- ESPACE CLIENT GLOBAL (CATALOGUE + DÉTAIL + BARRE INFÉRIEURE DISCRÈTE) -->
   <!-- ===================================================================== -->
-  <header class="sticky top-0 z-40 bg-white/95 backdrop-blur-xs border-b border-editorialLine">
-    <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
-      <div class="flex items-center justify-between h-16 gap-3">
-        <!-- Logo / Retour catalogue -->
-        <button id="nav-logo-btn" type="button" class="touch-target flex items-center gap-2.5 text-left focus:outline-none group cursor-pointer">
-          <span class="px-2.5 py-1 rounded-xs bg-brandRed text-white font-extrabold text-xs tracking-wider uppercase shadow-2xs group-hover:bg-brandRed-hover transition">
-            IVOIRE RÉSIDENCES
-          </span>
-          <span class="hidden sm:inline text-[11px] font-bold tracking-widest uppercase text-editorialMuted">
-            Abidjan & Yamoussoukro
-          </span>
-        </button>
-
-        <!-- Liens de navigation (Desktop) -->
-        <nav class="hidden md:flex items-center gap-5">
-          <button id="nav-link-catalogue" type="button" class="touch-target px-1 py-2 text-[11px] font-extrabold tracking-[0.14em] uppercase text-editorialDark hover:text-brandRed transition cursor-pointer">
-            CATALOGUE
-          </button>
-          <button id="nav-link-how" type="button" class="touch-target px-1 py-2 text-[11px] font-extrabold tracking-[0.14em] uppercase text-editorialMuted hover:text-brandRed transition cursor-pointer">
-            COMMENT RÉSERVER
-          </button>
-          <button id="nav-link-infos" type="button" class="touch-target px-1 py-2 text-[11px] font-extrabold tracking-[0.14em] uppercase text-editorialMuted hover:text-brandRed transition cursor-pointer">
-            INFOS & HORAIRES
-          </button>
-        </nav>
-
-        <!-- Actions droite : QR Code + Mes demandes + WhatsApp Direct -->
-        <div class="flex items-center gap-2">
-          <button id="open-global-qr-btn" type="button" title="Afficher le QR Code de la page" class="touch-target inline-flex items-center gap-1.5 px-3 py-2 rounded-xs bg-white hover:bg-editorialBg text-editorialDark text-xs font-bold border border-editorialLine transition cursor-pointer">
-            <svg class="w-4 h-4 text-editorialDark shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" d="M3 3h6v6H3V3zm12 0h6v6h-6V3zM3 15h6v6H3v-6zm12 0h2v2h-2v-2zm4 0h2v2h-2v-2zm-4 4h2v2h-2v-2zm4 0h2v2h-2v-2zm-2-2h2v2h-2v-2z" />
-            </svg>
-            <span class="hidden md:inline">QR Code</span>
-          </button>
-
-          <button id="open-requests-drawer-btn" type="button" class="touch-target relative inline-flex items-center gap-1.5 px-3 py-2 rounded-xs bg-editorialBg hover:bg-slate-200/80 text-editorialDark text-xs font-bold border border-editorialLine transition cursor-pointer">
-            <svg class="w-4 h-4 text-brandRed shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" d="M5 5a2 2 0 012-2h10a2 2 0 012 2v16l-7-3.5L5 21V5z" />
-            </svg>
-            <span class="hidden sm:inline">Mes demandes</span>
-            <span id="requests-badge-count" class="inline-flex items-center justify-center min-w-[20px] h-5 px-1.5 rounded-full bg-brandRed text-white text-[11px] font-extrabold">
-              0
+  <div id="client-shell">
+    <!-- NAVIGATION GLOBALE STICKY (CLIENT) -->
+    <header id="client-header" class="sticky top-0 z-40 bg-white/95 backdrop-blur-xs border-b border-editorialLine">
+      <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="flex items-center justify-between h-16 gap-3">
+          <!-- Logo / Retour catalogue -->
+          <button id="nav-logo-btn" type="button" class="touch-target flex items-center gap-2.5 text-left focus:outline-none group cursor-pointer">
+            <span class="px-2.5 py-1 rounded-xs bg-brandRed text-white font-extrabold text-xs tracking-wider uppercase shadow-2xs group-hover:bg-brandRed-hover transition">
+              IVOIRE RÉSIDENCES
+            </span>
+            <span class="hidden sm:inline text-[11px] font-bold tracking-widest uppercase text-editorialMuted">
+              Abidjan & Yamoussoukro
             </span>
           </button>
 
-          <a href="https://wa.me/2250799403648?text=Bonjour%20IVOIRE%20R%C3%89SIDENCES%2C%20je%20souhaite%20avoir%20des%20informations%20sur%20vos%20r%C3%A9sidences%20meubl%C3%A9es."
-             target="_blank"
-             rel="noopener noreferrer"
-             class="touch-target inline-flex items-center gap-1.5 px-3 sm:px-3.5 py-2 rounded-xs bg-wa hover:bg-wa-hover text-white text-xs font-bold transition">
-            <svg class="w-4 h-4 shrink-0 fill-current" viewBox="0 0 24 24">
-              <path d="M12.031 6.172c-3.181 0-5.767 2.586-5.768 5.766-.001 1.298.38 2.27 1.019 3.287l-.582 2.128 2.182-.573c.978.58 1.911.928 3.145.929 3.178 0 5.767-2.587 5.768-5.766.001-3.187-2.575-5.77-5.764-5.771zm3.392 8.244c-.144.405-.837.774-1.17.824-.299.045-.677.063-1.092-.069-.252-.08-.575-.187-.988-.365-1.739-.751-2.874-2.502-2.961-2.617-.087-.116-.708-.94-.708-1.793s.448-1.273.607-1.446c.159-.173.346-.217.462-.217l.332.006c.106.005.249-.04.39.298.144.347.491 1.2.534 1.287.043.087.072.188.014.304-.058.116-.087.188-.173.289l-.26.304c-.087.086-.177.18-.076.354.101.174.449.741.964 1.201.662.591 1.221.774 1.394.86s.274.072.376-.043c.101-.116.433-.506.549-.68.116-.173.231-.145.39-.087s1.011.477 1.184.564.289.13.332.202c.045.072.045.419-.1.824z"/>
-            </svg>
-            <span class="hidden lg:inline">WhatsApp (+225 07 99 40 36 48)</span>
-            <span class="lg:hidden">WhatsApp</span>
-          </a>
-        </div>
-      </div>
-
-      <!-- Barre secondaire mobile pour navigation rapide -->
-      <div class="flex md:hidden items-center justify-around border-t border-editorialLine py-1 text-[11px] font-bold tracking-wider uppercase">
-        <button id="mob-nav-catalogue" type="button" class="touch-target px-2 text-editorialDark hover:text-brandRed">Catalogue</button>
-        <button id="mob-nav-how" type="button" class="touch-target px-2 text-editorialMuted hover:text-brandRed">Comment réserver</button>
-        <button id="mob-nav-infos" type="button" class="touch-target px-2 text-editorialMuted hover:text-brandRed">Infos & Horaires</button>
-      </div>
-    </div>
-  </header>
-
-  <!-- ===================================================================== -->
-  <!-- CONTENEUR PRINCIPAL : VUE A (CATALOGUE STYLE ÉDITORIAL)               -->
-  <!-- ===================================================================== -->
-  <main id="view-catalogue" class="block">
-    <!-- Bandeau éditorial supérieur & Hero architectural -->
-    <section class="bg-white border-b border-editorialLine">
-      <div class="max-w-6xl mx-auto">
-        <!-- Hero split éditorial avec photographie lumineuse & typographie haute -->
-        <div class="relative min-h-[340px] sm:min-h-[410px] flex items-center bg-slate-200 overflow-hidden">
-          <img
-            src="https://images.unsplash.com/photo-1600585154340-be6161a56a0c?auto=format&fit=crop&w=1400&q=80"
-            alt="Intérieur lumineux d'une résidence meublée Ivoire Résidences"
-            class="absolute inset-0 w-full h-full object-cover object-center grayscale-[25%] contrast-[1.03]"
-          />
-          <div class="absolute inset-0 bg-gradient-to-r from-white/95 via-white/80 to-white/25 sm:to-transparent"></div>
-
-          <div class="relative z-10 w-full max-w-6xl mx-auto px-5 sm:px-10 py-10">
-            <div class="max-w-lg">
-              <h1 class="text-2xl sm:text-4xl font-extrabold tracking-tight text-editorialDark leading-[1.15] uppercase">
-                LE CONFORT N'EST RIEN SANS L'ÉLÉGANCE.
-              </h1>
-              <p class="mt-3 text-sm sm:text-base text-slate-600 leading-relaxed max-w-md">
-                Une sélection soignée de 50 résidences meublées à Abidjan et Yamoussoukro, avec réservation directe sur WhatsApp.
-              </p>
-              <div class="mt-5 flex flex-wrap items-center gap-3">
-                <button type="button" data-scroll-target="section-catalogue-grid" class="touch-target inline-flex items-center justify-center px-5 py-2.5 rounded-xs bg-brandRed hover:bg-brandRed-hover text-white text-xs font-extrabold tracking-[0.14em] uppercase transition cursor-pointer">
-                  EXPLORER LE CATALOGUE
-                </button>
-              </div>
-            </div>
-          </div>
-        </div>
-
-        <!-- Barre de recherche instantanée à 5 filtres en cascade -->
-        <div class="bg-editorialBg px-4 sm:px-8 py-6 border-t border-editorialLine">
-          <div class="bg-white rounded-xs p-4 sm:p-5 border border-editorialLine shadow-2xs">
-            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3.5">
-              <!-- 1. Ville -->
-              <div>
-                <label for="filter-ville" class="block text-[11px] font-extrabold uppercase tracking-wider text-editorialMuted mb-1.5">1. Ville</label>
-                <select id="filter-ville" class="touch-target w-full rounded-xs border border-editorialLine bg-editorialBg/60 px-3 text-sm font-semibold text-editorialDark focus:outline-none focus:border-brandRed focus:bg-white transition">
-                  <option value="">Toutes les villes</option>
-                  <option value="Abidjan">Abidjan</option>
-                  <option value="Yamoussoukro">Yamoussoukro</option>
-                </select>
-              </div>
-
-              <!-- 2. Commune -->
-              <div>
-                <label for="filter-commune" class="block text-[11px] font-extrabold uppercase tracking-wider text-editorialMuted mb-1.5">2. Commune</label>
-                <select id="filter-commune" class="touch-target w-full rounded-xs border border-editorialLine bg-editorialBg/60 px-3 text-sm font-semibold text-editorialDark focus:outline-none focus:border-brandRed focus:bg-white transition">
-                  <option value="">Toutes les communes</option>
-                </select>
-              </div>
-
-              <!-- 3. Quartier -->
-              <div>
-                <label for="filter-quartier" class="block text-[11px] font-extrabold uppercase tracking-wider text-editorialMuted mb-1.5">3. Quartier</label>
-                <select id="filter-quartier" class="touch-target w-full rounded-xs border border-editorialLine bg-editorialBg/60 px-3 text-sm font-semibold text-editorialDark focus:outline-none focus:border-brandRed focus:bg-white transition">
-                  <option value="">Tous les quartiers</option>
-                </select>
-              </div>
-
-              <!-- 4. Catégorie -->
-              <div>
-                <label for="filter-categorie" class="block text-[11px] font-extrabold uppercase tracking-wider text-editorialMuted mb-1.5">4. Catégorie</label>
-                <select id="filter-categorie" class="touch-target w-full rounded-xs border border-editorialLine bg-editorialBg/60 px-3 text-sm font-semibold text-editorialDark focus:outline-none focus:border-brandRed focus:bg-white transition">
-                  <option value="">Toutes les catégories</option>
-                  <option value="Studio">Studio</option>
-                  <option value="Chambre salon">Chambre salon</option>
-                  <option value="Deux chambres salon">Deux chambres salon</option>
-                  <option value="Trois chambres salon">Trois chambres salon</option>
-                  <option value="Villa">Villa</option>
-                </select>
-              </div>
-
-              <!-- 5. Recherche libre -->
-              <div>
-                <label for="filter-search" class="block text-[11px] font-extrabold uppercase tracking-wider text-editorialMuted mb-1.5">5. Mot-clé ou repère</label>
-                <div class="relative">
-                  <input id="filter-search" type="text" placeholder="Ex: piscine, Zone 4, basilique..." class="touch-target w-full rounded-xs border border-editorialLine bg-editorialBg/60 pl-9 pr-3 text-sm font-medium text-editorialDark placeholder:text-editorialMuted focus:outline-none focus:border-brandRed focus:bg-white transition" />
-                  <svg class="w-4 h-4 text-editorialMuted absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35M17 11A6 6 0 115 11a6 6 0 0112 0z" />
-                  </svg>
-                </div>
-              </div>
-            </div>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <!-- Bandeau de contrôle + Grille du catalogue -->
-    <section id="section-catalogue-grid" class="max-w-6xl mx-auto px-4 sm:px-8 py-8 sm:py-10">
-      <div class="bg-white rounded-xs border border-editorialLine p-4 sm:p-6 shadow-2xs">
-        <!-- Bandeau de contrôle -->
-        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-5 mb-6 border-b border-editorialLine">
-          <div class="flex flex-wrap items-center gap-2.5">
-            <span id="results-counter" class="text-base sm:text-lg font-extrabold text-editorialDark tracking-tight">
-              50 résidences disponibles
-            </span>
-            <span id="active-filters-badge" class="hidden inline-flex items-center gap-1 px-2.5 py-1 rounded-xs bg-brandRed-soft text-brandRed-text text-[11px] font-extrabold uppercase tracking-wider">
-              Filtres actifs
-            </span>
-            <button id="reset-filters-btn" type="button" class="touch-target px-3 py-1.5 rounded-xs border border-editorialLine bg-editorialBg/70 hover:bg-slate-200/70 text-xs font-bold text-editorialDark transition cursor-pointer">
-              Tout voir / Réinitialiser
+          <!-- Liens de navigation (Desktop) -->
+          <nav id="client-desktop-nav" class="hidden md:flex items-center gap-5">
+            <button id="nav-link-catalogue" type="button" class="touch-target px-1 py-2 text-[11px] font-extrabold tracking-[0.14em] uppercase text-editorialDark hover:text-brandRed transition cursor-pointer">
+              CATALOGUE
             </button>
-          </div>
+            <button id="nav-link-how" type="button" class="touch-target px-1 py-2 text-[11px] font-extrabold tracking-[0.14em] uppercase text-editorialMuted hover:text-brandRed transition cursor-pointer">
+              COMMENT RÉSERVER
+            </button>
+            <button id="nav-link-infos" type="button" class="touch-target px-1 py-2 text-[11px] font-extrabold tracking-[0.14em] uppercase text-editorialMuted hover:text-brandRed transition cursor-pointer">
+              INFOS & HORAIRES
+            </button>
+          </nav>
 
+          <!-- Actions droite : Mes demandes + WhatsApp Direct (AUCUN QR code en mode client) -->
           <div class="flex items-center gap-2">
-            <label for="sort-select" class="text-xs font-bold text-editorialMuted whitespace-nowrap">Trier par :</label>
-            <select id="sort-select" class="touch-target rounded-xs border border-editorialLine bg-editorialBg/70 px-3 text-xs font-bold text-editorialDark focus:outline-none focus:border-brandRed">
-              <option value="recent">Plus récentes</option>
-              <option value="price-asc">Tarif croissant</option>
-              <option value="price-desc">Tarif décroissant</option>
-            </select>
-          </div>
-        </div>
-
-        <!-- Grille de cartes résidences (1 col mobile, 2 cols tablette, 3 cols desktop) -->
-        <div id="residences-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-          <!-- Injecté dynamiquement par JS -->
-        </div>
-
-        <!-- État vide si aucun résultat -->
-        <div id="empty-state" class="hidden py-12 px-4 text-center">
-          <div class="w-12 h-12 mx-auto rounded-full bg-brandRed-soft text-brandRed flex items-center justify-center mb-3">
-            <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35M17 11A6 6 0 115 11a6 6 0 0112 0z" />
-            </svg>
-          </div>
-          <h3 class="text-base font-extrabold text-editorialDark uppercase">Aucune résidence ne correspond à ces critères</h3>
-          <p class="text-xs sm:text-sm text-editorialMuted mt-1 max-w-md mx-auto">
-            Essayez d'élargir votre sélection de quartier, de catégorie ou réinitialisez tous les filtres.
-          </p>
-          <button id="empty-reset-btn" type="button" class="touch-target mt-5 inline-flex items-center justify-center px-5 py-2.5 rounded-xs bg-brandRed hover:bg-brandRed-hover text-white text-xs font-extrabold uppercase tracking-wider transition cursor-pointer">
-            Réinitialiser la recherche
-          </button>
-        </div>
-
-        <!-- Bouton pagination "Afficher plus de résidences" -->
-        <div id="pagination-wrapper" class="mt-9 text-center">
-          <button id="load-more-btn" type="button" class="touch-target inline-flex items-center justify-center gap-2 px-6 py-3 rounded-xs bg-white hover:bg-editorialBg text-editorialDark border border-editorialDark/30 font-extrabold text-xs uppercase tracking-[0.14em] transition cursor-pointer">
-            <span>Afficher plus de résidences</span>
-            <span id="load-more-remaining" class="text-[11px] px-2 py-0.5 rounded-xs bg-brandRed-soft text-brandRed-text font-extrabold"></span>
-          </button>
-        </div>
-      </div>
-    </section>
-
-    <!-- =================================================================== -->
-    <!-- SECTION : COMMENT RÉSERVER (3 COLONNES STYLE ÉDITORIAL)             -->
-    <!-- =================================================================== -->
-    <section id="section-comment-reserver" class="max-w-6xl mx-auto px-4 sm:px-8 pb-10">
-      <div class="bg-white rounded-xs border border-editorialLine p-6 sm:p-10 shadow-2xs">
-        <div class="mb-8">
-          <h2 class="text-base sm:text-lg font-extrabold tracking-[0.12em] uppercase text-editorialDark">
-            COMMENT RÉSERVER.
-          </h2>
-          <p class="text-xs sm:text-sm text-editorialMuted mt-0.5">
-            Un parcours simple, clair et direct en 3 étapes.
-          </p>
-        </div>
-
-        <div class="grid grid-cols-1 md:grid-cols-3 gap-7">
-          <div>
-            <h3 class="text-xs font-extrabold tracking-[0.12em] uppercase text-editorialDark">
-              01. CHOIX SEREIN.
-            </h3>
-            <p class="mt-2 text-xs sm:text-sm text-editorialMuted leading-relaxed">
-              Parcourez nos 50 résidences meublées à Abidjan et Yamoussoukro, comparez les catégories et consultez les points de repère proches en toute transparence.
-            </p>
-            <button type="button" data-scroll-target="section-catalogue-grid" class="touch-target inline-flex items-center gap-1 mt-3 text-[11px] font-extrabold tracking-[0.14em] uppercase text-brandRed hover:underline cursor-pointer">
-              <span>VOIR LE CATALOGUE</span>
-              <span>→</span>
-            </button>
-          </div>
-
-          <div>
-            <h3 class="text-xs font-extrabold tracking-[0.12em] uppercase text-editorialDark">
-              02. DATES CLAIRES.
-            </h3>
-            <p class="mt-2 text-xs sm:text-sm text-editorialMuted leading-relaxed">
-              Sélectionnez votre arrivée et votre départ directement sur le calendrier interactif. Le nombre de nuits et le montant en FCFA se calculent instantanément.
-            </p>
-            <button type="button" data-scroll-target="section-catalogue-grid" class="touch-target inline-flex items-center gap-1 mt-3 text-[11px] font-extrabold tracking-[0.14em] uppercase text-brandRed hover:underline cursor-pointer">
-              <span>SIMULER UN SÉJOUR</span>
-              <span>→</span>
-            </button>
-          </div>
-
-          <div>
-            <h3 class="text-xs font-extrabold tracking-[0.12em] uppercase text-editorialDark">
-              03. RÉPONSE RAPIDE.
-            </h3>
-            <p class="mt-2 text-xs sm:text-sm text-editorialMuted leading-relaxed">
-              Envoyez votre message récapitulatif en un clic sur WhatsApp au <strong>+225 07 99 40 36 48</strong> pour confirmer votre disponibilité sans délai.
-            </p>
-            <a href="https://wa.me/2250799403648?text=Bonjour%20IVOIRE%20R%C3%89SIDENCES%2C%20je%20souhaite%20r%C3%A9server%20une%20r%C3%A9sidence."
-               target="_blank"
-               rel="noopener noreferrer"
-               class="touch-target inline-flex items-center gap-1 mt-3 text-[11px] font-extrabold tracking-[0.14em] uppercase text-brandRed hover:underline">
-              <span>ÉCRIRE SUR WHATSAPP</span>
-              <span>→</span>
-            </a>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <!-- =================================================================== -->
-    <!-- SECTION SHOWCASE MOCKUP + INFOS & HORAIRES (STYLE ÉDITORIAL)        -->
-    <!-- =================================================================== -->
-    <section id="section-infos-horaires" class="max-w-6xl mx-auto px-4 sm:px-8 pb-12">
-      <div class="bg-white rounded-xs border border-editorialLine p-6 sm:p-10 shadow-2xs space-y-12">
-        <!-- Bloc Showcase -->
-        <div class="grid grid-cols-1 md:grid-cols-12 gap-8 items-center">
-          <div class="md:col-span-6">
-            <div class="rounded-lg border-2 border-slate-200 bg-slate-50 p-3 shadow-xs">
-              <div class="flex items-center pb-2.5 mb-2.5 border-b border-slate-200">
-                <span class="text-[10px] font-bold tracking-wider uppercase text-editorialMuted">
-                  IVOIRE RÉSIDENCES • ACCUEIL & QUALITÉ
-                </span>
-              </div>
-              <div class="aspect-[16/10] rounded-xs overflow-hidden bg-slate-200">
-                <img
-                  src="https://images.unsplash.com/photo-1600607687939-ce8a6c25118c?auto=format&fit=crop&w=900&q=80"
-                  alt="Salon meublé et préparé pour l'arrivée des hôtes"
-                  loading="lazy"
-                  class="w-full h-full object-cover"
-                />
-              </div>
-            </div>
-          </div>
-
-          <div class="md:col-span-6 space-y-3">
-            <h2 class="text-lg sm:text-xl font-extrabold tracking-[0.1em] uppercase text-editorialDark">
-              INFOS & HORAIRES.
-            </h2>
-            <p class="text-xs sm:text-sm font-semibold text-editorialDark">
-              Accueil personnalisé, discrétion et disponibilité 7j/7
-            </p>
-            <p class="text-xs sm:text-sm text-editorialMuted leading-relaxed">
-              Chaque résidence est rigoureusement contrôlée, nettoyée et équipée avant votre venue afin de vous garantir un confort hôtelier irréprochable dès le premier instant.
-            </p>
-            <p class="text-xs sm:text-sm text-editorialMuted leading-relaxed">
-              Les arrivées et remises des clés s'organisent en coordination directe avec notre équipe, disponible <strong>7j/7</strong>. Pour préserver la tranquillité et la discrétion des lieux, un point de repère public proche est indiqué sur chaque fiche et l'itinéraire exact est partagé dès la confirmation.
-            </p>
-            <div class="pt-1 flex flex-wrap items-center gap-4">
-              <a href="https://wa.me/2250799403648?text=Bonjour%20IVOIRE%20R%C3%89SIDENCES%2C%20je%20souhaite%20organiser%20mon%20arriv%C3%A9e%20et%20obtenir%20plus%20d%27informations."
-                 target="_blank"
-                 rel="noopener noreferrer"
-                 class="touch-target inline-flex items-center gap-1 text-[11px] font-extrabold tracking-[0.14em] uppercase text-brandRed hover:underline">
-                <span>CONTACTER L'ACCUEIL</span>
-                <span>→</span>
-              </a>
-              <button type="button" id="open-qr-catalogue-info-btn" class="touch-target inline-flex items-center gap-1.5 text-[11px] font-extrabold tracking-[0.14em] uppercase text-editorialDark hover:text-brandRed cursor-pointer">
-                <span>PARTAGER LE QR CODE DU CATALOGUE</span>
-                <span>→</span>
-              </button>
-            </div>
-          </div>
-        </div>
-
-        <!-- Bloc 3 repères séjour & assistance -->
-        <div class="pt-8 border-t border-editorialLine">
-          <div class="mb-6">
-            <h3 class="text-base font-extrabold tracking-[0.12em] uppercase text-editorialDark">
-              REPÈRES SÉJOUR.
-            </h3>
-            <p class="text-xs text-editorialMuted mt-0.5">
-              Engagements essentiels pour un séjour fluide à Abidjan et Yamoussoukro
-            </p>
-          </div>
-
-          <div class="grid grid-cols-1 sm:grid-cols-3 gap-6">
-            <div class="flex items-start gap-3.5">
-              <div class="w-12 h-12 rounded-full bg-editorialBg border border-editorialLine flex items-center justify-center text-editorialDark font-extrabold text-xs shrink-0">
-                100%
-              </div>
-              <div>
-                <h4 class="text-xs font-extrabold uppercase tracking-wider text-editorialDark">LOGEMENTS VÉRIFIÉS</h4>
-                <p class="text-[11px] font-bold text-brandRed mt-0.5">Contrôle qualité systématique</p>
-                <p class="text-xs text-editorialMuted mt-1 leading-relaxed">
-                  Linge propre, climatisation, Wi-Fi et équipements testés avant chaque séjour.
-                </p>
-              </div>
-            </div>
-
-            <div class="flex items-start gap-3.5">
-              <div class="w-12 h-12 rounded-full bg-brandRed-soft border border-brandRed/20 flex items-center justify-center text-brandRed font-extrabold text-xs shrink-0">
-                ACCUEIL
-              </div>
-              <div>
-                <h4 class="text-xs font-extrabold uppercase tracking-wider text-editorialDark">ARRIVÉE COORDONNÉE</h4>
-                <p class="text-[11px] font-bold text-editorialMuted mt-0.5">Remise des clés sur place</p>
-                <p class="text-xs text-editorialMuted mt-1 leading-relaxed">
-                  Organisation souple de votre accueil et transmission de l'itinéraire précis sur WhatsApp.
-                </p>
-              </div>
-            </div>
-
-            <div class="flex items-start gap-3.5">
-              <div class="w-12 h-12 rounded-full bg-editorialBg border border-editorialLine flex items-center justify-center text-editorialDark font-extrabold text-xs shrink-0">
-                7j/7
-              </div>
-              <div>
-                <h4 class="text-xs font-extrabold uppercase tracking-wider text-editorialDark">DISPONIBILITÉ 7J/7</h4>
-                <p class="text-[11px] font-bold text-editorialMuted mt-0.5">+225 07 99 40 36 48</p>
-                <p class="text-xs text-editorialMuted mt-1 leading-relaxed">
-                  Assistance réactive et suivi direct sur WhatsApp 7 jours sur 7.
-                </p>
-              </div>
-            </div>
-          </div>
-        </div>
-      </div>
-    </section>
-  </main>
-
-  <!-- ===================================================================== -->
-  <!-- CONTENEUR PRINCIPAL : VUE B (FICHE DÉTAILLÉE PARTAGEABLE)             -->
-  <!-- ===================================================================== -->
-  <section id="view-detail" class="hidden max-w-6xl mx-auto px-4 sm:px-8 py-6 sm:py-8">
-    <!-- Barre supérieure fiche détaillée -->
-    <div class="flex flex-wrap items-center justify-between gap-3 mb-6">
-      <button id="back-to-catalogue-btn" type="button" class="touch-target inline-flex items-center gap-2 px-4 py-2.5 rounded-xs bg-white hover:bg-slate-50 text-editorialDark border border-editorialLine font-bold text-xs uppercase tracking-wider transition cursor-pointer">
-        <span>← Retour au catalogue</span>
-      </button>
-
-      <div class="flex flex-wrap items-center gap-2">
-        <button id="detail-open-qr-btn" type="button" class="touch-target inline-flex items-center gap-2 px-4 py-2.5 rounded-xs bg-editorialDark hover:bg-slate-800 text-white font-bold text-xs uppercase tracking-wider transition cursor-pointer">
-          <svg class="w-4 h-4 text-brandRed" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M3 3h6v6H3V3zm12 0h6v6h-6V3zM3 15h6v6H3v-6zm12 0h2v2h-2v-2zm4 0h2v2h-2v-2zm-4 4h2v2h-2v-2zm4 0h2v2h-2v-2zm-2-2h2v2h-2v-2z" />
-          </svg>
-          <span>QR Code de la fiche</span>
-        </button>
-
-        <button id="copy-residence-link-btn" type="button" class="touch-target inline-flex items-center gap-2 px-4 py-2.5 rounded-xs bg-brandRed-soft hover:bg-red-100 text-brandRed-text border border-brandRed/25 font-bold text-xs uppercase tracking-wider transition cursor-pointer">
-          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z" />
-          </svg>
-          <span>Copier le lien</span>
-        </button>
-      </div>
-    </div>
-
-    <!-- Grille principale Fiche : Colonne Info (7 cols) + Colonne Réservation (5 cols) -->
-    <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8 items-start">
-      <!-- COLONNE INFORMATIONS -->
-      <div class="lg:col-span-7 space-y-6">
-        <!-- Galerie Photo Interactive -->
-        <div class="bg-white rounded-xs border border-editorialLine p-4 shadow-2xs">
-          <div class="relative aspect-[16/10] w-full rounded-xs overflow-hidden bg-slate-200">
-            <img id="detail-main-photo" src="" alt="Photo principale de la résidence" class="w-full h-full object-cover transition-opacity duration-200" />
-            <div class="absolute top-3 left-3 flex flex-wrap gap-2">
-              <span id="detail-badge-category" class="px-3 py-1 rounded-xs bg-editorialDark text-white text-[11px] font-extrabold uppercase tracking-wider"></span>
-            </div>
-          </div>
-          <!-- Miniatures cliquables -->
-          <div id="detail-thumbnails" class="grid grid-cols-3 gap-2.5 sm:gap-3 mt-3">
-            <!-- Injecté par JS -->
-          </div>
-        </div>
-
-        <!-- Détails principaux -->
-        <div class="bg-white rounded-xs border border-editorialLine p-5 sm:p-6 shadow-2xs space-y-5">
-          <div>
-            <div id="detail-location-breadcrumb" class="text-xs font-extrabold text-brandRed uppercase tracking-wider mb-1"></div>
-            <h1 id="detail-title" class="text-2xl sm:text-3xl font-extrabold text-editorialDark leading-tight"></h1>
-            <div class="flex flex-wrap items-center justify-between gap-4 mt-4 pt-4 border-t border-editorialLine">
-              <div id="detail-capacity" class="inline-flex items-center gap-2 text-xs sm:text-sm font-semibold text-editorialDark bg-editorialBg px-3.5 py-2 rounded-xs border border-editorialLine"></div>
-              <div class="text-right">
-                <span class="block text-xs text-editorialMuted font-extrabold uppercase tracking-wider">Prix</span>
-                <span id="detail-price" class="text-2xl sm:text-3xl font-extrabold text-editorialDark"></span>
-              </div>
-            </div>
-          </div>
-
-          <!-- Description -->
-          <div>
-            <h2 class="text-xs font-extrabold uppercase tracking-[0.12em] text-editorialDark mb-2">Description du logement</h2>
-            <p id="detail-description" class="text-sm text-slate-600 leading-relaxed"></p>
-          </div>
-
-          <!-- Équipements -->
-          <div>
-            <h2 class="text-xs font-extrabold uppercase tracking-[0.12em] text-editorialDark mb-3">Équipements & Services inclus</h2>
-            <div id="detail-amenities" class="flex flex-wrap gap-2">
-              <!-- Badges injectés par JS -->
-            </div>
-          </div>
-        </div>
-
-        <!-- Section Vidéo YouTube en façade légère (affichée si vidéo dispo) -->
-        <div id="detail-video-section" class="hidden bg-white rounded-xs border border-editorialLine p-5 sm:p-6 shadow-2xs">
-          <div class="flex items-center justify-between mb-3">
-            <h2 class="text-xs font-extrabold uppercase tracking-[0.12em] text-editorialDark">Visite vidéo de la résidence</h2>
-            <span class="text-xs font-semibold text-editorialMuted">Aperçu HD</span>
-          </div>
-          <div id="detail-video-facade" class="relative aspect-video w-full rounded-xs overflow-hidden bg-slate-900 cursor-pointer group">
-            <!-- Façade légère injectée par JS -->
-          </div>
-        </div>
-
-        <!-- Bloc Localisation Sécurisée -->
-        <div class="bg-white rounded-xs border border-editorialLine p-5 sm:p-6 shadow-2xs">
-          <div class="flex items-start gap-3">
-            <div class="w-10 h-10 rounded-xs bg-brandRed-soft text-brandRed flex items-center justify-center shrink-0 mt-0.5">
-              <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z" />
-                <path stroke-linecap="round" stroke-linejoin="round" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z" />
-              </svg>
-            </div>
-            <div class="flex-1">
-              <h2 class="text-xs font-extrabold uppercase tracking-[0.12em] text-editorialDark">Localisation sécurisée & Point de repère</h2>
-              <p id="detail-landmark" class="text-sm font-bold text-editorialDark mt-1"></p>
-              <p class="text-xs text-editorialMuted mt-1">
-                Par mesure de sécurité, l'adresse exacte et le contact du gestionnaire sur place sont communiqués dès la confirmation sur WhatsApp.
-              </p>
-              <a id="detail-maps-link" href="#" target="_blank" rel="noopener noreferrer" class="touch-target mt-4 inline-flex items-center gap-2 px-4 py-2.5 rounded-xs bg-editorialBg hover:bg-slate-200/70 text-editorialDark border border-editorialLine text-xs font-bold uppercase tracking-wider transition">
-                <svg class="w-4 h-4 text-brandRed" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                  <path stroke-linecap="round" stroke-linejoin="round" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14" />
-                </svg>
-                <span>Voir l'itinéraire sur Google Maps</span>
-              </a>
-            </div>
-          </div>
-        </div>
-      </div>
-
-      <!-- COLONNE RÉSERVATION & CALENDRIER INTERACTIF -->
-      <div class="lg:col-span-5 lg:sticky lg:top-20 space-y-5">
-        <div class="bg-white rounded-xs border border-editorialLine p-4 sm:p-6 shadow-2xs space-y-5">
-          <div class="border-b border-editorialLine pb-3">
-            <h2 class="text-base sm:text-lg font-extrabold uppercase tracking-[0.08em] text-editorialDark">Simuler & Réserver</h2>
-            <p class="text-xs text-editorialMuted mt-0.5">Cliquez sur la date d'arrivée puis sur la date de départ.</p>
-          </div>
-
-          <!-- Calendrier Mensuel Visuel -->
-          <div class="bg-editorialBg/60 rounded-xs p-3 sm:p-4 border border-editorialLine">
-            <div class="flex items-center justify-between mb-3">
-              <button id="cal-prev-month-btn" type="button" aria-label="Mois précédent" class="touch-target w-11 h-11 rounded-xs bg-white border border-editorialLine hover:bg-slate-50 flex items-center justify-center text-editorialDark font-bold transition cursor-pointer">
-                <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
-                  <path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7" />
-                </svg>
-              </button>
-              <span id="cal-month-label" class="text-sm font-extrabold text-editorialDark capitalize"></span>
-              <button id="cal-next-month-btn" type="button" aria-label="Mois suivant" class="touch-target w-11 h-11 rounded-xs bg-white border border-editorialLine hover:bg-slate-50 flex items-center justify-center text-editorialDark font-bold transition cursor-pointer">
-                <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
-                  <path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7" />
-                </svg>
-              </button>
-            </div>
-
-            <!-- Jours de la semaine -->
-            <div class="grid grid-cols-7 gap-1 text-center text-[11px] font-bold text-editorialMuted mb-1.5">
-              <span>Lun</span>
-              <span>Mar</span>
-              <span>Mer</span>
-              <span>Jeu</span>
-              <span>Ven</span>
-              <span>Sam</span>
-              <span>Dim</span>
-            </div>
-
-            <!-- Grille des jours -->
-            <div id="cal-days-grid" class="grid grid-cols-7 gap-1">
-              <!-- Injecté dynamiquement par JS -->
-            </div>
-
-            <!-- Légende calendrier -->
-            <div class="flex flex-wrap items-center gap-3 mt-3 pt-2.5 border-t border-editorialLine text-[11px] font-semibold text-editorialMuted">
-              <span class="inline-flex items-center gap-1.5"><span class="w-3 h-3 rounded-xs bg-white border border-editorialLine inline-block"></span>Libre</span>
-              <span class="inline-flex items-center gap-1.5"><span class="w-3 h-3 rounded-xs bg-red-100 border border-red-200 inline-block"></span>Réservé</span>
-              <span class="inline-flex items-center gap-1.5"><span class="w-3 h-3 rounded-xs bg-brandRed inline-block"></span>Arrivée/Départ</span>
-              <span class="inline-flex items-center gap-1.5"><span class="w-3 h-3 rounded-xs bg-brandRed-soft border border-red-300 inline-block"></span>Nuits</span>
-            </div>
-          </div>
-
-          <!-- Formulaire synchronisé -->
-          <div class="space-y-3.5">
-            <div>
-              <label for="booking-guest-name" class="block text-[11px] font-extrabold uppercase tracking-wider text-editorialMuted mb-1">
-                Votre nom & prénom (optionnel)
-              </label>
-              <input id="booking-guest-name" type="text" placeholder="Ex: Kouassi Jean-Marc" class="touch-target w-full rounded-xs border border-editorialLine bg-editorialBg/60 px-3.5 text-sm font-medium text-editorialDark focus:outline-none focus:border-brandRed focus:bg-white" />
-            </div>
-
-            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-              <div>
-                <label for="booking-checkin-input" class="block text-[11px] font-extrabold uppercase tracking-wider text-editorialMuted mb-1">
-                  Date d'arrivée
-                </label>
-                <input id="booking-checkin-input" type="date" class="touch-target w-full rounded-xs border border-editorialLine bg-editorialBg/60 px-3 text-sm font-bold text-editorialDark focus:outline-none focus:border-brandRed focus:bg-white" />
-              </div>
-
-              <div>
-                <label class="block text-[11px] font-extrabold uppercase tracking-wider text-editorialMuted mb-1">
-                  Nombre de nuits
-                </label>
-                <div class="flex items-center">
-                  <button id="nights-minus-btn" type="button" aria-label="Diminuer d'une nuit" class="touch-target w-11 h-11 rounded-l-xs border border-editorialLine bg-editorialBg/60 hover:bg-slate-200/70 text-editorialDark font-extrabold text-lg flex items-center justify-center transition cursor-pointer">
-                    −
-                  </button>
-                  <input id="booking-nights-display" type="text" readonly value="1" class="touch-target w-full text-center border-y border-editorialLine bg-white text-sm font-extrabold text-editorialDark focus:outline-none" />
-                  <button id="nights-plus-btn" type="button" aria-label="Ajouter une nuit" class="touch-target w-11 h-11 rounded-r-xs border border-editorialLine bg-editorialBg/60 hover:bg-slate-200/70 text-editorialDark font-extrabold text-lg flex items-center justify-center transition cursor-pointer">
-                    +
-                  </button>
-                </div>
-              </div>
-            </div>
-          </div>
-
-          <!-- Alerte chevauchement dates bloquées -->
-          <div id="booking-conflict-alert" class="hidden rounded-xs bg-red-50 border border-red-300 p-3.5 text-xs sm:text-sm text-red-800 font-semibold flex items-start gap-2.5">
-            <svg class="w-5 h-5 text-red-600 shrink-0 mt-0.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v2m0 4h.01M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z" />
-            </svg>
-            <div>
-              <span class="font-extrabold block">Attention : Période indisponible</span>
-              <span>Votre sélection chevauche une ou plusieurs dates déjà réservées en rouge. Veuillez ajuster vos dates.</span>
-            </div>
-          </div>
-
-          <!-- Récapitulatif dynamique -->
-          <div class="bg-editorialBg/60 rounded-xs p-4 border border-editorialLine space-y-2 text-sm">
-            <div class="flex justify-between items-center">
-              <span class="text-editorialMuted font-medium">Arrivée :</span>
-              <span id="summary-checkin" class="font-bold text-editorialDark">—</span>
-            </div>
-            <div class="flex justify-between items-start gap-2">
-              <span class="text-editorialMuted font-medium shrink-0">Départ :</span>
-              <span id="summary-checkout" class="font-bold text-editorialDark text-right">—</span>
-            </div>
-            <div class="flex justify-between items-center">
-              <span class="text-editorialMuted font-medium">Durée du séjour :</span>
-              <span id="summary-nights" class="font-bold text-editorialDark">1 nuit</span>
-            </div>
-            <div class="pt-2.5 mt-2 border-t border-editorialLine flex justify-between items-center">
-              <span class="font-extrabold text-editorialDark">Total estimé :</span>
-              <span id="summary-total-price" class="text-lg sm:text-xl font-extrabold text-brandRed">0 FCFA</span>
-            </div>
-          </div>
-
-          <!-- Prévisualisation message WhatsApp -->
-          <div class="space-y-2">
-            <div class="flex items-center justify-between">
-              <span class="text-[11px] font-extrabold uppercase tracking-wider text-editorialMuted">Aperçu du message WhatsApp</span>
-              <button id="copy-wa-message-btn" type="button" class="touch-target px-2.5 py-1 rounded-xs bg-editorialBg hover:bg-slate-200/70 text-editorialDark border border-editorialLine text-xs font-bold transition cursor-pointer">
-                Copier le message
-              </button>
-            </div>
-            <pre id="wa-message-preview" class="whitespace-pre-wrap font-sans text-xs bg-editorialBg/60 text-editorialDark p-3 rounded-xs border border-editorialLine leading-relaxed"></pre>
-          </div>
-
-          <!-- Boutons d'action principaux -->
-          <div class="space-y-2.5 pt-1">
-            <a id="reserve-whatsapp-btn" href="#" target="_blank" rel="noopener noreferrer" class="touch-target w-full inline-flex items-center justify-center gap-2.5 px-5 py-3.5 rounded-xs bg-wa hover:bg-wa-hover text-white font-extrabold text-xs sm:text-sm uppercase tracking-wider transition">
-              <svg class="w-5 h-5 fill-current shrink-0" viewBox="0 0 24 24">
-                <path d="M12.031 6.172c-3.181 0-5.767 2.586-5.768 5.766-.001 1.298.38 2.27 1.019 3.287l-.582 2.128 2.182-.573c.978.58 1.911.928 3.145.929 3.178 0 5.767-2.587 5.768-5.766.001-3.187-2.575-5.77-5.764-5.771zm3.392 8.244c-.144.405-.837.774-1.17.824-.299.045-.677.063-1.092-.069-.252-.08-.575-.187-.988-.365-1.739-.751-2.874-2.502-2.961-2.617-.087-.116-.708-.94-.708-1.793s.448-1.273.607-1.446c.159-.173.346-.217.462-.217l.332.006c.106.005.249-.04.39.298.144.347.491 1.2.534 1.287.043.087.072.188.014.304-.058.116-.087.188-.173.289l-.26.304c-.087.086-.177.18-.076.354.101.174.449.741.964 1.201.662.591 1.221.774 1.394.86s.274.072.376-.043c.101-.116.433-.506.549-.68.116-.173.231-.145.39-.087s1.011.477 1.184.564.289.13.332.202c.045.072.045.419-.1.824z"/>
-              </svg>
-              <span>Réserver sur WhatsApp</span>
-            </a>
-
-            <button id="save-simulation-btn" type="button" class="touch-target w-full inline-flex items-center justify-center gap-2 px-4 py-3 rounded-xs bg-editorialDark hover:bg-slate-800 text-white font-bold text-xs uppercase tracking-wider transition cursor-pointer">
+            <button id="open-requests-drawer-btn" type="button" class="touch-target relative inline-flex items-center gap-1.5 px-3 py-2 rounded-xs bg-editorialBg hover:bg-slate-200/80 text-editorialDark text-xs font-bold border border-editorialLine transition cursor-pointer">
               <svg class="w-4 h-4 text-brandRed shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                 <path stroke-linecap="round" stroke-linejoin="round" d="M5 5a2 2 0 012-2h10a2 2 0 012 2v16l-7-3.5L5 21V5z" />
               </svg>
-              <span>Mémoriser cette simulation dans Mes demandes</span>
+              <span class="hidden sm:inline">Mes demandes</span>
+              <span id="requests-badge-count" class="inline-flex items-center justify-center min-w-[20px] h-5 px-1.5 rounded-full bg-brandRed text-white text-[11px] font-extrabold">
+                0
+              </span>
+            </button>
+
+            <a href="https://wa.me/2250799403648?text=Bonjour%20IVOIRE%20R%C3%89SIDENCES%2C%20je%20souhaite%20avoir%20des%20informations%20sur%20vos%20r%C3%A9sidences%20meubl%C3%A9es."
+               target="_blank"
+               rel="noopener noreferrer"
+               class="touch-target inline-flex items-center gap-1.5 px-3 sm:px-3.5 py-2 rounded-xs bg-wa hover:bg-wa-hover text-white text-xs font-bold transition">
+              <svg class="w-4 h-4 shrink-0 fill-current" viewBox="0 0 24 24">
+                <path d="M12.031 6.172c-3.181 0-5.767 2.586-5.768 5.766-.001 1.298.38 2.27 1.019 3.287l-.582 2.128 2.182-.573c.978.58 1.911.928 3.145.929 3.178 0 5.767-2.587 5.768-5.766.001-3.187-2.575-5.77-5.764-5.771zm3.392 8.244c-.144.405-.837.774-1.17.824-.299.045-.677.063-1.092-.069-.252-.08-.575-.187-.988-.365-1.739-.751-2.874-2.502-2.961-2.617-.087-.116-.708-.94-.708-1.793s.448-1.273.607-1.446c.159-.173.346-.217.462-.217l.332.006c.106.005.249-.04.39.298.144.347.491 1.2.534 1.287.043.087.072.188.014.304-.058.116-.087.188-.173.289l-.26.304c-.087.086-.177.18-.076.354.101.174.449.741.964 1.201.662.591 1.221.774 1.394.86s.274.072.376-.043c.101-.116.433-.506.549-.68.116-.173.231-.145.39-.087s1.011.477 1.184.564.289.13.332.202c.045.072.045.419-.1.824z"/>
+              </svg>
+              <span class="hidden lg:inline">WhatsApp (+225 07 99 40 36 48)</span>
+              <span class="lg:hidden">WhatsApp</span>
+            </a>
+          </div>
+        </div>
+
+        <!-- Barre secondaire mobile pour navigation rapide -->
+        <div id="client-mobile-nav" class="flex md:hidden items-center justify-around border-t border-editorialLine py-1 text-[11px] font-bold tracking-wider uppercase">
+          <button id="mob-nav-catalogue" type="button" class="touch-target px-2 text-editorialDark hover:text-brandRed">Catalogue</button>
+          <button id="mob-nav-how" type="button" class="touch-target px-2 text-editorialMuted hover:text-brandRed">Comment réserver</button>
+          <button id="mob-nav-infos" type="button" class="touch-target px-2 text-editorialMuted hover:text-brandRed">Infos & Horaires</button>
+        </div>
+      </div>
+    </header>
+
+    <!-- ===================================================================== -->
+    <!-- VUE A : CATALOGUE STYLE ÉDITORIAL                                     -->
+    <!-- ===================================================================== -->
+    <main id="view-catalogue" class="block">
+      <section class="bg-white border-b border-editorialLine">
+        <div class="max-w-6xl mx-auto">
+          <div class="relative min-h-[340px] sm:min-h-[410px] flex items-center bg-slate-200 overflow-hidden">
+            <img
+              src="https://images.unsplash.com/photo-1600585154340-be6161a56a0c?auto=format&fit=crop&w=1400&q=80"
+              alt="Intérieur lumineux d'une résidence meublée Ivoire Résidences"
+              class="absolute inset-0 w-full h-full object-cover object-center grayscale-[25%] contrast-[1.03]"
+            />
+            <div class="absolute inset-0 bg-gradient-to-r from-white/95 via-white/80 to-white/25 sm:to-transparent"></div>
+
+            <div class="relative z-10 w-full max-w-6xl mx-auto px-5 sm:px-10 py-10">
+              <div class="max-w-lg">
+                <h1 class="text-2xl sm:text-4xl font-extrabold tracking-tight text-editorialDark leading-[1.15] uppercase">
+                  LE CONFORT N'EST RIEN SANS L'ÉLÉGANCE.
+                </h1>
+                <p class="mt-3 text-sm sm:text-base text-slate-600 leading-relaxed max-w-md">
+                  Une sélection soignée de résidences meublées à Abidjan et Yamoussoukro, avec réservation directe sur WhatsApp.
+                </p>
+                <div class="mt-5 flex flex-wrap items-center gap-3">
+                  <button type="button" data-scroll-target="section-catalogue-grid" class="touch-target inline-flex items-center justify-center px-5 py-2.5 rounded-xs bg-brandRed hover:bg-brandRed-hover text-white text-xs font-extrabold tracking-[0.14em] uppercase transition cursor-pointer">
+                    EXPLORER LE CATALOGUE
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Barre de recherche instantanée à 5 filtres en cascade -->
+          <div class="bg-editorialBg px-4 sm:px-8 py-6 border-t border-editorialLine">
+            <div class="bg-white rounded-xs p-4 sm:p-5 border border-editorialLine shadow-2xs">
+              <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3.5">
+                <div>
+                  <label for="filter-ville" class="block text-[11px] font-extrabold uppercase tracking-wider text-editorialMuted mb-1.5">1. Ville</label>
+                  <select id="filter-ville" class="touch-target w-full rounded-xs border border-editorialLine bg-editorialBg/60 px-3 text-sm font-semibold text-editorialDark focus:outline-none focus:border-brandRed focus:bg-white transition">
+                    <option value="">Toutes les villes</option>
+                    <option value="Abidjan">Abidjan</option>
+                    <option value="Yamoussoukro">Yamoussoukro</option>
+                  </select>
+                </div>
+
+                <div>
+                  <label for="filter-commune" class="block text-[11px] font-extrabold uppercase tracking-wider text-editorialMuted mb-1.5">2. Commune</label>
+                  <select id="filter-commune" class="touch-target w-full rounded-xs border border-editorialLine bg-editorialBg/60 px-3 text-sm font-semibold text-editorialDark focus:outline-none focus:border-brandRed focus:bg-white transition">
+                    <option value="">Toutes les communes</option>
+                  </select>
+                </div>
+
+                <div>
+                  <label for="filter-quartier" class="block text-[11px] font-extrabold uppercase tracking-wider text-editorialMuted mb-1.5">3. Quartier</label>
+                  <select id="filter-quartier" class="touch-target w-full rounded-xs border border-editorialLine bg-editorialBg/60 px-3 text-sm font-semibold text-editorialDark focus:outline-none focus:border-brandRed focus:bg-white transition">
+                    <option value="">Tous les quartiers</option>
+                  </select>
+                </div>
+
+                <div>
+                  <label for="filter-categorie" class="block text-[11px] font-extrabold uppercase tracking-wider text-editorialMuted mb-1.5">4. Catégorie</label>
+                  <select id="filter-categorie" class="touch-target w-full rounded-xs border border-editorialLine bg-editorialBg/60 px-3 text-sm font-semibold text-editorialDark focus:outline-none focus:border-brandRed focus:bg-white transition">
+                    <option value="">Toutes les catégories</option>
+                    <option value="Studio">Studio</option>
+                    <option value="Chambre salon">Chambre salon</option>
+                    <option value="Deux chambres salon">Deux chambres salon</option>
+                    <option value="Trois chambres salon">Trois chambres salon</option>
+                    <option value="Villa">Villa</option>
+                  </select>
+                </div>
+
+                <div>
+                  <label for="filter-search" class="block text-[11px] font-extrabold uppercase tracking-wider text-editorialMuted mb-1.5">5. Mot-clé ou repère</label>
+                  <div class="relative">
+                    <input id="filter-search" type="text" placeholder="Ex: piscine, Zone 4, basilique..." class="touch-target w-full rounded-xs border border-editorialLine bg-editorialBg/60 pl-9 pr-3 text-sm font-medium text-editorialDark placeholder:text-editorialMuted focus:outline-none focus:border-brandRed focus:bg-white transition" />
+                    <svg class="w-4 h-4 text-editorialMuted absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                      <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35M17 11A6 6 0 115 11a6 6 0 0112 0z" />
+                    </svg>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Bandeau de contrôle + Grille du catalogue -->
+      <section id="section-catalogue-grid" class="max-w-6xl mx-auto px-4 sm:px-8 py-8 sm:py-10">
+        <div class="bg-white rounded-xs border border-editorialLine p-4 sm:p-6 shadow-2xs">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-5 mb-6 border-b border-editorialLine">
+            <div class="flex flex-wrap items-center gap-2.5">
+              <span id="results-counter" class="text-base sm:text-lg font-extrabold text-editorialDark tracking-tight">
+                50 résidences disponibles
+              </span>
+              <span id="active-filters-badge" class="hidden inline-flex items-center gap-1 px-2.5 py-1 rounded-xs bg-brandRed-soft text-brandRed-text text-[11px] font-extrabold uppercase tracking-wider">
+                Filtres actifs
+              </span>
+              <button id="reset-filters-btn" type="button" class="touch-target px-3 py-1.5 rounded-xs border border-editorialLine bg-editorialBg/70 hover:bg-slate-200/70 text-xs font-bold text-editorialDark transition cursor-pointer">
+                Tout voir / Réinitialiser
+              </button>
+            </div>
+
+            <div class="flex items-center gap-2">
+              <label for="sort-select" class="text-xs font-bold text-editorialMuted whitespace-nowrap">Trier par :</label>
+              <select id="sort-select" class="touch-target rounded-xs border border-editorialLine bg-editorialBg/70 px-3 text-xs font-bold text-editorialDark focus:outline-none focus:border-brandRed">
+                <option value="recent">Plus récentes</option>
+                <option value="price-asc">Tarif croissant</option>
+                <option value="price-desc">Tarif décroissant</option>
+              </select>
+            </div>
+          </div>
+
+          <div id="residences-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6"></div>
+
+          <div id="empty-state" class="hidden py-12 px-4 text-center">
+            <div class="w-12 h-12 mx-auto rounded-full bg-brandRed-soft text-brandRed flex items-center justify-center mb-3">
+              <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35M17 11A6 6 0 115 11a6 6 0 0112 0z" />
+              </svg>
+            </div>
+            <h3 class="text-base font-extrabold text-editorialDark uppercase">Aucune résidence ne correspond à ces critères</h3>
+            <p class="text-xs sm:text-sm text-editorialMuted mt-1 max-w-md mx-auto">
+              Essayez d'élargir votre sélection de quartier, de catégorie ou réinitialisez tous les filtres.
+            </p>
+            <button id="empty-reset-btn" type="button" class="touch-target mt-5 inline-flex items-center justify-center px-5 py-2.5 rounded-xs bg-brandRed hover:bg-brandRed-hover text-white text-xs font-extrabold uppercase tracking-wider transition cursor-pointer">
+              Réinitialiser la recherche
+            </button>
+          </div>
+
+          <div id="pagination-wrapper" class="mt-9 text-center">
+            <button id="load-more-btn" type="button" class="touch-target inline-flex items-center justify-center gap-2 px-6 py-3 rounded-xs bg-white hover:bg-editorialBg text-editorialDark border border-editorialDark/30 font-extrabold text-xs uppercase tracking-[0.14em] transition cursor-pointer">
+              <span>Afficher plus de résidences</span>
+              <span id="load-more-remaining" class="text-[11px] px-2 py-0.5 rounded-xs bg-brandRed-soft text-brandRed-text font-extrabold"></span>
             </button>
           </div>
         </div>
-      </div>
-    </div>
-  </section>
+      </section>
 
-  <!-- ===================================================================== -->
-  <!-- PIED DE PAGE ÉDITORIAL                                                -->
-  <!-- ===================================================================== -->
-  <footer class="bg-white border-t border-editorialLine py-8 px-4 sm:px-8 mt-10">
-    <div class="max-w-6xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-editorialMuted">
-      <div class="flex items-center gap-2">
-        <span class="px-2 py-0.5 rounded-xs bg-brandRed text-white font-extrabold text-[10px] uppercase tracking-wider">IVOIRE RÉSIDENCES</span>
-        <span class="font-bold text-editorialDark">Côte d'Ivoire</span>
-      </div>
-      <p class="text-center sm:text-right">
-        Abidjan (Cocody, Marcory, Yopougon) & Yamoussoukro • Disponible 7j/7.
-      </p>
-    </div>
-  </footer>
+      <!-- SECTION : COMMENT RÉSERVER -->
+      <section id="section-comment-reserver" class="max-w-6xl mx-auto px-4 sm:px-8 pb-10">
+        <div class="bg-white rounded-xs border border-editorialLine p-6 sm:p-10 shadow-2xs">
+          <div class="mb-8">
+            <h2 class="text-base sm:text-lg font-extrabold tracking-[0.12em] uppercase text-editorialDark">
+              COMMENT RÉSERVER.
+            </h2>
+            <p class="text-xs sm:text-sm text-editorialMuted mt-0.5">
+              Un parcours simple, clair et direct en 3 étapes.
+            </p>
+          </div>
 
-  <!-- ===================================================================== -->
-  <!-- MODALE QR CODE PARTAGEABLE (CATALOGUE OU FICHE RÉSIDENCE)             -->
-  <!-- ===================================================================== -->
-  <div id="qr-modal-backdrop" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4">
-    <div id="qr-modal-dialog" role="dialog" aria-modal="true" aria-labelledby="qr-modal-title" class="bg-white rounded-xs border border-editorialLine max-w-sm w-full shadow-2xl overflow-hidden">
-      <div class="p-4 bg-editorialDark text-white flex items-center justify-between">
-        <div class="flex items-center gap-2">
-          <span class="w-2.5 h-2.5 rounded-full bg-brandRed"></span>
-          <h2 id="qr-modal-title" class="text-xs sm:text-sm font-extrabold uppercase tracking-wider">QR Code de partage</h2>
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-7">
+            <div>
+              <h3 class="text-xs font-extrabold tracking-[0.12em] uppercase text-editorialDark">
+                01. CHOIX SEREIN.
+              </h3>
+              <p class="mt-2 text-xs sm:text-sm text-editorialMuted leading-relaxed">
+                Parcourez nos résidences meublées à Abidjan et Yamoussoukro, comparez les catégories et consultez les points de repère proches en toute transparence.
+              </p>
+              <button type="button" data-scroll-target="section-catalogue-grid" class="touch-target inline-flex items-center gap-1 mt-3 text-[11px] font-extrabold tracking-[0.14em] uppercase text-brandRed hover:underline cursor-pointer">
+                <span>VOIR LE CATALOGUE</span>
+                <span>→</span>
+              </button>
+            </div>
+
+            <div>
+              <h3 class="text-xs font-extrabold tracking-[0.12em] uppercase text-editorialDark">
+                02. DATES CLAIRES.
+              </h3>
+              <p class="mt-2 text-xs sm:text-sm text-editorialMuted leading-relaxed">
+                Sélectionnez votre arrivée et votre départ directement sur le calendrier interactif. Le nombre de nuits et le montant en FCFA se calculent instantanément.
+              </p>
+              <button type="button" data-scroll-target="section-catalogue-grid" class="touch-target inline-flex items-center gap-1 mt-3 text-[11px] font-extrabold tracking-[0.14em] uppercase text-brandRed hover:underline cursor-pointer">
+                <span>SIMULER UN SÉJOUR</span>
+                <span>→</span>
+              </button>
+            </div>
+
+            <div>
+              <h3 class="text-xs font-extrabold tracking-[0.12em] uppercase text-editorialDark">
+                03. RÉPONSE RAPIDE.
+              </h3>
+              <p class="mt-2 text-xs sm:text-sm text-editorialMuted leading-relaxed">
+                Envoyez votre message récapitulatif en un clic sur WhatsApp au <strong>+225 07 99 40 36 48</strong> pour confirmer votre disponibilité sans délai.
+              </p>
+              <a href="https://wa.me/2250799403648?text=Bonjour%20IVOIRE%20R%C3%89SIDENCES%2C%20je%20souhaite%20r%C3%A9server%20une%20r%C3%A9sidence."
+                 target="_blank"
+                 rel="noopener noreferrer"
+                 class="touch-target inline-flex items-center gap-1 mt-3 text-[11px] font-extrabold tracking-[0.14em] uppercase text-brandRed hover:underline">
+                <span>ÉCRIRE SUR WHATSAPP</span>
+                <span>→</span>
+              </a>
+            </div>
+          </div>
         </div>
-        <button id="close-qr-modal-btn" type="button" aria-label="Fermer la fenêtre QR Code" class="touch-target w-9 h-9 rounded-xs bg-white/10 hover:bg-white/20 flex items-center justify-center text-white cursor-pointer">
-          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
-          </svg>
-        </button>
-      </div>
+      </section>
 
-      <div class="p-6 text-center space-y-4">
+      <!-- SECTION SHOWCASE + INFOS & HORAIRES -->
+      <section id="section-infos-horaires" class="max-w-6xl mx-auto px-4 sm:px-8 pb-12">
+        <div class="bg-white rounded-xs border border-editorialLine p-6 sm:p-10 shadow-2xs space-y-12">
+          <div class="grid grid-cols-1 md:grid-cols-12 gap-8 items-center">
+            <div class="md:col-span-6">
+              <div class="rounded-lg border-2 border-slate-200 bg-slate-50 p-3 shadow-xs">
+                <div class="flex items-center pb-2.5 mb-2.5 border-b border-slate-200">
+                  <span class="text-[10px] font-bold tracking-wider uppercase text-editorialMuted">
+                    IVOIRE RÉSIDENCES • ACCUEIL & QUALITÉ
+                  </span>
+                </div>
+                <div class="aspect-[16/10] rounded-xs overflow-hidden bg-slate-200">
+                  <img
+                    src="https://images.unsplash.com/photo-1600607687939-ce8a6c25118c?auto=format&fit=crop&w=900&q=80"
+                    alt="Salon meublé et préparé pour l'arrivée des hôtes"
+                    loading="lazy"
+                    class="w-full h-full object-cover"
+                  />
+                </div>
+              </div>
+            </div>
+
+            <div class="md:col-span-6 space-y-3">
+              <h2 class="text-lg sm:text-xl font-extrabold tracking-[0.1em] uppercase text-editorialDark">
+                INFOS & HORAIRES.
+              </h2>
+              <p class="text-xs sm:text-sm font-semibold text-editorialDark">
+                Accueil personnalisé, discrétion et disponibilité 7j/7
+              </p>
+              <p class="text-xs sm:text-sm text-editorialMuted leading-relaxed">
+                Chaque résidence est rigoureusement contrôlée, nettoyée et équipée avant votre venue afin de vous garantir un confort hôtelier irréprochable dès le premier instant.
+              </p>
+              <p class="text-xs sm:text-sm text-editorialMuted leading-relaxed">
+                Les arrivées et remises des clés s'organisent en coordination directe avec notre équipe, disponible <strong>7j/7</strong>. Pour préserver la tranquillité et la discrétion des lieux, un point de repère public proche est indiqué sur chaque fiche et l'itinéraire exact est partagé dès la confirmation.
+              </p>
+              <div class="pt-1 flex flex-wrap items-center gap-4">
+                <a href="https://wa.me/2250799403648?text=Bonjour%20IVOIRE%20R%C3%89SIDENCES%2C%20je%20souhaite%20organiser%20mon%20arriv%C3%A9e%20et%20obtenir%20plus%20d%27informations."
+                   target="_blank"
+                   rel="noopener noreferrer"
+                   class="touch-target inline-flex items-center gap-1 text-[11px] font-extrabold tracking-[0.14em] uppercase text-brandRed hover:underline">
+                  <span>CONTACTER L'ACCUEIL</span>
+                  <span>→</span>
+                </a>
+              </div>
+            </div>
+          </div>
+
+          <div class="pt-8 border-t border-editorialLine">
+            <div class="mb-6">
+              <h3 class="text-base font-extrabold tracking-[0.12em] uppercase text-editorialDark">
+                REPÈRES SÉJOUR.
+              </h3>
+              <p class="text-xs text-editorialMuted mt-0.5">
+                Engagements essentiels pour un séjour fluide à Abidjan et Yamoussoukro
+              </p>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-6">
+              <div class="flex items-start gap-3.5">
+                <div class="w-12 h-12 rounded-full bg-editorialBg border border-editorialLine flex items-center justify-center text-editorialDark font-extrabold text-xs shrink-0">
+                  100%
+                </div>
+                <div>
+                  <h4 class="text-xs font-extrabold uppercase tracking-wider text-editorialDark">LOGEMENTS VÉRIFIÉS</h4>
+                  <p class="text-[11px] font-bold text-brandRed mt-0.5">Contrôle qualité systématique</p>
+                  <p class="text-xs text-editorialMuted mt-1 leading-relaxed">
+                    Linge propre, climatisation, Wi-Fi et équipements testés avant chaque séjour.
+                  </p>
+                </div>
+              </div>
+
+              <div class="flex items-start gap-3.5">
+                <div class="w-12 h-12 rounded-full bg-brandRed-soft border border-brandRed/20 flex items-center justify-center text-brandRed font-extrabold text-xs shrink-0">
+                  ACCUEIL
+                </div>
+                <div>
+                  <h4 class="text-xs font-extrabold uppercase tracking-wider text-editorialDark">ARRIVÉE COORDONNÉE</h4>
+                  <p class="text-[11px] font-bold text-editorialMuted mt-0.5">Remise des clés sur place</p>
+                  <p class="text-xs text-editorialMuted mt-1 leading-relaxed">
+                    Organisation souple de votre accueil et transmission de l'itinéraire précis sur WhatsApp.
+                  </p>
+                </div>
+              </div>
+
+              <div class="flex items-start gap-3.5">
+                <div class="w-12 h-12 rounded-full bg-editorialBg border border-editorialLine flex items-center justify-center text-editorialDark font-extrabold text-xs shrink-0">
+                  7j/7
+                </div>
+                <div>
+                  <h4 class="text-xs font-extrabold uppercase tracking-wider text-editorialDark">DISPONIBILITÉ 7J/7</h4>
+                  <p class="text-[11px] font-bold text-editorialMuted mt-0.5">+225 07 99 40 36 48</p>
+                  <p class="text-xs text-editorialMuted mt-1 leading-relaxed">
+                    Assistance réactive et suivi direct sur WhatsApp 7 jours sur 7.
+                  </p>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <!-- ===================================================================== -->
+    <!-- VUE B : FICHE DÉTAILLÉE (PARTAGEABLE OU VERROUILLÉE PAR QR CODE)    -->
+    <!-- ===================================================================== -->
+    <section id="view-detail" class="hidden max-w-6xl mx-auto px-4 sm:px-8 py-6 sm:py-8">
+      <!-- Bannière d'information lorsque l'accès provient d'un QR code verrouillé -->
+      <div id="qr-locked-banner" class="hidden mb-4 bg-white border-l-4 border-brandRed border-y border-r border-editorialLine p-4 rounded-xs flex flex-wrap items-center justify-between gap-3">
         <div>
-          <span id="qr-modal-badge" class="inline-block px-2.5 py-0.5 rounded-xs bg-brandRed-soft text-brandRed-text text-[11px] font-extrabold uppercase tracking-wider">
-            IVOIRE RÉSIDENCES
-          </span>
-          <h3 id="qr-modal-subtitle" class="text-base font-extrabold text-editorialDark mt-1.5">
-            Catalogue Complet (50 Résidences)
-          </h3>
-          <p class="text-xs text-editorialMuted mt-0.5">
-            Scannez ce QR Code avec l'appareil photo d'un smartphone pour ouvrir directement cette page.
+          <span class="text-[10px] font-extrabold uppercase tracking-wider text-brandRed block">Accès direct Résidence</span>
+          <p class="text-xs sm:text-sm font-bold text-editorialDark">
+            Vous consultez cette résidence dédiée. Simulez vos dates et confirmez directement sur WhatsApp.
           </p>
         </div>
+      </div>
 
-        <!-- Zone de rendu QR Code -->
-        <div class="bg-editorialBg p-4 rounded-xs border border-editorialLine inline-block mx-auto">
-          <div id="qr-code-container" class="w-[210px] h-[210px] flex items-center justify-center bg-white p-2 rounded-xs"></div>
-        </div>
+      <!-- Barre supérieure fiche détaillée (masquée en mode QR verrouillé pour empêcher le retour au catalogue) -->
+      <div id="detail-topbar" class="flex flex-wrap items-center justify-between gap-3 mb-6">
+        <button id="back-to-catalogue-btn" type="button" class="touch-target inline-flex items-center gap-2 px-4 py-2.5 rounded-xs bg-white hover:bg-slate-50 text-editorialDark border border-editorialLine font-bold text-xs uppercase tracking-wider transition cursor-pointer">
+          <span>← Retour au catalogue</span>
+        </button>
 
-        <p id="qr-modal-url-text" class="text-[11px] font-mono text-editorialMuted break-all bg-editorialBg/70 p-2 rounded-xs border border-editorialLine"></p>
-
-        <div class="grid grid-cols-2 gap-2.5 pt-1">
-          <button id="qr-copy-url-btn" type="button" class="touch-target px-3 py-2.5 rounded-xs border border-editorialLine bg-editorialBg hover:bg-slate-200/70 text-editorialDark text-xs font-extrabold uppercase tracking-wider transition cursor-pointer">
-            Copier le lien
-          </button>
-          <button id="qr-download-btn" type="button" class="touch-target px-3 py-2.5 rounded-xs bg-brandRed hover:bg-brandRed-hover text-white text-xs font-extrabold uppercase tracking-wider transition cursor-pointer">
-            Télécharger PNG
+        <div class="flex flex-wrap items-center gap-2">
+          <button id="copy-residence-link-btn" type="button" class="touch-target inline-flex items-center gap-2 px-4 py-2.5 rounded-xs bg-brandRed-soft hover:bg-red-100 text-brandRed-text border border-brandRed/25 font-bold text-xs uppercase tracking-wider transition cursor-pointer">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z" />
+            </svg>
+            <span>Copier le lien</span>
           </button>
         </div>
       </div>
-    </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8 items-start">
+        <!-- COLONNE INFORMATIONS -->
+        <div class="lg:col-span-7 space-y-6">
+          <div class="bg-white rounded-xs border border-editorialLine p-4 shadow-2xs">
+            <div class="relative aspect-[16/10] w-full rounded-xs overflow-hidden bg-slate-200">
+              <img id="detail-main-photo" src="" alt="Photo principale de la résidence" class="w-full h-full object-cover transition-opacity duration-200" />
+              <div class="absolute top-3 left-3 flex flex-wrap gap-2">
+                <span id="detail-badge-category" class="px-3 py-1 rounded-xs bg-editorialDark text-white text-[11px] font-extrabold uppercase tracking-wider"></span>
+              </div>
+            </div>
+            <div id="detail-thumbnails" class="grid grid-cols-3 gap-2.5 sm:gap-3 mt-3"></div>
+          </div>
+
+          <div class="bg-white rounded-xs border border-editorialLine p-5 sm:p-6 shadow-2xs space-y-5">
+            <div>
+              <div id="detail-location-breadcrumb" class="text-xs font-extrabold text-brandRed uppercase tracking-wider mb-1"></div>
+              <h1 id="detail-title" class="text-2xl sm:text-3xl font-extrabold text-editorialDark leading-tight"></h1>
+              <div class="flex flex-wrap items-center justify-between gap-4 mt-4 pt-4 border-t border-editorialLine">
+                <div id="detail-capacity" class="inline-flex items-center gap-2 text-xs sm:text-sm font-semibold text-editorialDark bg-editorialBg px-3.5 py-2 rounded-xs border border-editorialLine"></div>
+                <div class="text-right">
+                  <span class="block text-xs text-editorialMuted font-extrabold uppercase tracking-wider">Prix</span>
+                  <span id="detail-price" class="text-2xl sm:text-3xl font-extrabold text-editorialDark"></span>
+                </div>
+              </div>
+            </div>
+
+            <div>
+              <h2 class="text-xs font-extrabold uppercase tracking-[0.12em] text-editorialDark mb-2">Description du logement</h2>
+              <p id="detail-description" class="text-sm text-slate-600 leading-relaxed"></p>
+            </div>
+
+            <div>
+              <h2 class="text-xs font-extrabold uppercase tracking-[0.12em] text-editorialDark mb-3">Équipements & Services inclus</h2>
+              <div id="detail-amenities" class="flex flex-wrap gap-2"></div>
+            </div>
+          </div>
+
+          <div id="detail-video-section" class="hidden bg-white rounded-xs border border-editorialLine p-5 sm:p-6 shadow-2xs">
+            <div class="flex items-center justify-between mb-3">
+              <h2 class="text-xs font-extrabold uppercase tracking-[0.12em] text-editorialDark">Visite vidéo de la résidence</h2>
+              <span class="text-xs font-semibold text-editorialMuted">Aperçu HD</span>
+            </div>
+            <div id="detail-video-facade" class="relative aspect-video w-full rounded-xs overflow-hidden bg-slate-900 cursor-pointer group"></div>
+          </div>
+
+          <div class="bg-white rounded-xs border border-editorialLine p-5 sm:p-6 shadow-2xs">
+            <div class="flex items-start gap-3">
+              <div class="w-10 h-10 rounded-xs bg-brandRed-soft text-brandRed flex items-center justify-center shrink-0 mt-0.5">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z" />
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z" />
+                </svg>
+              </div>
+              <div class="flex-1">
+                <h2 class="text-xs font-extrabold uppercase tracking-[0.12em] text-editorialDark">Localisation sécurisée & Point de repère</h2>
+                <p id="detail-landmark" class="text-sm font-bold text-editorialDark mt-1"></p>
+                <p class="text-xs text-editorialMuted mt-1">
+                  Par mesure de sécurité, l'adresse exacte et le contact du gestionnaire sur place sont communiqués dès la confirmation sur WhatsApp.
+                </p>
+                <a id="detail-maps-link" href="#" target="_blank" rel="noopener noreferrer" class="touch-target mt-4 inline-flex items-center gap-2 px-4 py-2.5 rounded-xs bg-editorialBg hover:bg-slate-200/70 text-editorialDark border border-editorialLine text-xs font-bold uppercase tracking-wider transition">
+                  <svg class="w-4 h-4 text-brandRed" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14" />
+                  </svg>
+                  <span>Voir l'itinéraire sur Google Maps</span>
+                </a>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- COLONNE RÉSERVATION & CALENDRIER INTERACTIF -->
+        <div class="lg:col-span-5 lg:sticky lg:top-20 space-y-5">
+          <div class="bg-white rounded-xs border border-editorialLine p-4 sm:p-6 shadow-2xs space-y-5">
+            <div class="border-b border-editorialLine pb-3">
+              <h2 class="text-base sm:text-lg font-extrabold uppercase tracking-[0.08em] text-editorialDark">Simuler & Réserver</h2>
+              <p class="text-xs text-editorialMuted mt-0.5">Cliquez sur la date d'arrivée puis sur la date de départ.</p>
+            </div>
+
+            <div class="bg-editorialBg/60 rounded-xs p-3 sm:p-4 border border-editorialLine">
+              <div class="flex items-center justify-between mb-3">
+                <button id="cal-prev-month-btn" type="button" aria-label="Mois précédent" class="touch-target w-11 h-11 rounded-xs bg-white border border-editorialLine hover:bg-slate-50 flex items-center justify-center text-editorialDark font-bold transition cursor-pointer">
+                  <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7" />
+                  </svg>
+                </button>
+                <span id="cal-month-label" class="text-sm font-extrabold text-editorialDark capitalize"></span>
+                <button id="cal-next-month-btn" type="button" aria-label="Mois suivant" class="touch-target w-11 h-11 rounded-xs bg-white border border-editorialLine hover:bg-slate-50 flex items-center justify-center text-editorialDark font-bold transition cursor-pointer">
+                  <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7" />
+                  </svg>
+                </button>
+              </div>
+
+              <div class="grid grid-cols-7 gap-1 text-center text-[11px] font-bold text-editorialMuted mb-1.5">
+                <span>Lun</span><span>Mar</span><span>Mer</span><span>Jeu</span><span>Ven</span><span>Sam</span><span>Dim</span>
+              </div>
+
+              <div id="cal-days-grid" class="grid grid-cols-7 gap-1"></div>
+
+              <div class="flex flex-wrap items-center gap-3 mt-3 pt-2.5 border-t border-editorialLine text-[11px] font-semibold text-editorialMuted">
+                <span class="inline-flex items-center gap-1.5"><span class="w-3 h-3 rounded-xs bg-white border border-editorialLine inline-block"></span>Libre</span>
+                <span class="inline-flex items-center gap-1.5"><span class="w-3 h-3 rounded-xs bg-red-100 border border-red-200 inline-block"></span>Réservé</span>
+                <span class="inline-flex items-center gap-1.5"><span class="w-3 h-3 rounded-xs bg-brandRed inline-block"></span>Arrivée/Départ</span>
+                <span class="inline-flex items-center gap-1.5"><span class="w-3 h-3 rounded-xs bg-brandRed-soft border border-red-300 inline-block"></span>Nuits</span>
+              </div>
+            </div>
+
+            <div class="space-y-3.5">
+              <div>
+                <label for="booking-guest-name" class="block text-[11px] font-extrabold uppercase tracking-wider text-editorialMuted mb-1">
+                  Votre nom & prénom (optionnel)
+                </label>
+                <input id="booking-guest-name" type="text" placeholder="Ex: Kouassi Jean-Marc" class="touch-target w-full rounded-xs border border-editorialLine bg-editorialBg/60 px-3.5 text-sm font-medium text-editorialDark focus:outline-none focus:border-brandRed focus:bg-white" />
+              </div>
+
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div>
+                  <label for="booking-checkin-input" class="block text-[11px] font-extrabold uppercase tracking-wider text-editorialMuted mb-1">
+                    Date d'arrivée
+                  </label>
+                  <input id="booking-checkin-input" type="date" class="touch-target w-full rounded-xs border border-editorialLine bg-editorialBg/60 px-3 text-sm font-bold text-editorialDark focus:outline-none focus:border-brandRed focus:bg-white" />
+                </div>
+
+                <div>
+                  <label class="block text-[11px] font-extrabold uppercase tracking-wider text-editorialMuted mb-1">
+                    Nombre de nuits
+                  </label>
+                  <div class="flex items-center">
+                    <button id="nights-minus-btn" type="button" aria-label="Diminuer d'une nuit" class="touch-target w-11 h-11 rounded-l-xs border border-editorialLine bg-editorialBg/60 hover:bg-slate-200/70 text-editorialDark font-extrabold text-lg flex items-center justify-center transition cursor-pointer">
+                      −
+                    </button>
+                    <input id="booking-nights-display" type="text" readonly value="1" class="touch-target w-full text-center border-y border-editorialLine bg-white text-sm font-extrabold text-editorialDark focus:outline-none" />
+                    <button id="nights-plus-btn" type="button" aria-label="Ajouter une nuit" class="touch-target w-11 h-11 rounded-r-xs border border-editorialLine bg-editorialBg/60 hover:bg-slate-200/70 text-editorialDark font-extrabold text-lg flex items-center justify-center transition cursor-pointer">
+                      +
+                    </button>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div id="booking-conflict-alert" class="hidden rounded-xs bg-red-50 border border-red-300 p-3.5 text-xs sm:text-sm text-red-800 font-semibold flex items-start gap-2.5">
+              <svg class="w-5 h-5 text-red-600 shrink-0 mt-0.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v2m0 4h.01M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z" />
+              </svg>
+              <div>
+                <span class="font-extrabold block">Attention : Période indisponible</span>
+                <span>Votre sélection chevauche une ou plusieurs dates déjà réservées en rouge. Veuillez ajuster vos dates.</span>
+              </div>
+            </div>
+
+            <div class="bg-editorialBg/60 rounded-xs p-4 border border-editorialLine space-y-2 text-sm">
+              <div class="flex justify-between items-center">
+                <span class="text-editorialMuted font-medium">Arrivée :</span>
+                <span id="summary-checkin" class="font-bold text-editorialDark">—</span>
+              </div>
+              <div class="flex justify-between items-start gap-2">
+                <span class="text-editorialMuted font-medium shrink-0">Départ :</span>
+                <span id="summary-checkout" class="font-bold text-editorialDark text-right">—</span>
+              </div>
+              <div class="flex justify-between items-center">
+                <span class="text-editorialMuted font-medium">Durée du séjour :</span>
+                <span id="summary-nights" class="font-bold text-editorialDark">1 nuit</span>
+              </div>
+              <div class="pt-2.5 mt-2 border-t border-editorialLine flex justify-between items-center">
+                <span class="font-extrabold text-editorialDark">Total estimé :</span>
+                <span id="summary-total-price" class="text-lg sm:text-xl font-extrabold text-brandRed">0 FCFA</span>
+              </div>
+            </div>
+
+            <div class="space-y-2">
+              <div class="flex items-center justify-between">
+                <span class="text-[11px] font-extrabold uppercase tracking-wider text-editorialMuted">Aperçu du message WhatsApp</span>
+                <button id="copy-wa-message-btn" type="button" class="touch-target px-2.5 py-1 rounded-xs bg-editorialBg hover:bg-slate-200/70 text-editorialDark border border-editorialLine text-xs font-bold transition cursor-pointer">
+                  Copier le message
+                </button>
+              </div>
+              <pre id="wa-message-preview" class="whitespace-pre-wrap font-sans text-xs bg-editorialBg/60 text-editorialDark p-3 rounded-xs border border-editorialLine leading-relaxed"></pre>
+            </div>
+
+            <div class="space-y-2.5 pt-1">
+              <a id="reserve-whatsapp-btn" href="#" target="_blank" rel="noopener noreferrer" class="touch-target w-full inline-flex items-center justify-center gap-2.5 px-5 py-3.5 rounded-xs bg-wa hover:bg-wa-hover text-white font-extrabold text-xs sm:text-sm uppercase tracking-wider transition">
+                <svg class="w-5 h-5 fill-current shrink-0" viewBox="0 0 24 24">
+                  <path d="M12.031 6.172c-3.181 0-5.767 2.586-5.768 5.766-.001 1.298.38 2.27 1.019 3.287l-.582 2.128 2.182-.573c.978.58 1.911.928 3.145.929 3.178 0 5.767-2.587 5.768-5.766.001-3.187-2.575-5.77-5.764-5.771zm3.392 8.244c-.144.405-.837.774-1.17.824-.299.045-.677.063-1.092-.069-.252-.08-.575-.187-.988-.365-1.739-.751-2.874-2.502-2.961-2.617-.087-.116-.708-.94-.708-1.793s.448-1.273.607-1.446c.159-.173.346-.217.462-.217l.332.006c.106.005.249-.04.39.298.144.347.491 1.2.534 1.287.043.087.072.188.014.304-.058.116-.087.188-.173.289l-.26.304c-.087.086-.177.18-.076.354.101.174.449.741.964 1.201.662.591 1.221.774 1.394.86s.274.072.376-.043c.101-.116.433-.506.549-.68.116-.173.231-.145.39-.087s1.011.477 1.184.564.289.13.332.202c.045.072.045.419-.1.824z"/>
+                </svg>
+                <span>Réserver sur WhatsApp</span>
+              </a>
+
+              <button id="save-simulation-btn" type="button" class="touch-target w-full inline-flex items-center justify-center gap-2 px-4 py-3 rounded-xs bg-editorialDark hover:bg-slate-800 text-white font-bold text-xs uppercase tracking-wider transition cursor-pointer">
+                <svg class="w-4 h-4 text-brandRed shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M5 5a2 2 0 012-2h10a2 2 0 012 2v16l-7-3.5L5 21V5z" />
+                </svg>
+                <span>Mémoriser cette simulation dans Mes demandes</span>
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- PIED DE PAGE ÉDITORIAL (avec accès discret Gérant en bas uniquement) -->
+    <footer class="bg-white border-t border-editorialLine py-8 px-4 sm:px-8 mt-10">
+      <div class="max-w-6xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-editorialMuted">
+        <div class="flex items-center gap-2">
+          <span class="px-2 py-0.5 rounded-xs bg-brandRed text-white font-extrabold text-[10px] uppercase tracking-wider">IVOIRE RÉSIDENCES</span>
+          <span class="font-bold text-editorialDark">Côte d'Ivoire</span>
+        </div>
+        <div class="flex flex-wrap items-center justify-center sm:justify-end gap-4">
+          <span>Abidjan (Cocody, Marcory, Yopougon) & Yamoussoukro • Disponible 7j/7.</span>
+          <button id="open-gerant-portal-btn" type="button" class="text-[11px] font-bold text-editorialMuted hover:text-editorialDark underline underline-offset-4 cursor-pointer">
+            Espace Gérant
+          </button>
+        </div>
+      </div>
+    </footer>
   </div>
 
   <!-- ===================================================================== -->
-  <!-- TIROIR LATÉRAL : MES DEMANDES (LOCALSTORAGE)                          -->
+  <!-- TIROIR LATÉRAL CLIENT : MES DEMANDES (LOCALSTORAGE)                   -->
   <!-- ===================================================================== -->
   <div id="requests-drawer-backdrop" class="hidden fixed inset-0 z-50 bg-slate-900/50 transition-opacity"></div>
   <aside id="requests-drawer" aria-label="Mes demandes mémorisées" class="fixed top-0 right-0 z-50 h-full w-full max-w-md bg-white shadow-2xl border-l border-editorialLine transform translate-x-full transition-transform duration-300 flex flex-col">
@@ -875,9 +807,7 @@
       </button>
     </div>
 
-    <div id="requests-drawer-list" class="flex-1 overflow-y-auto p-4 space-y-3 bg-editorialBg">
-      <!-- Simulations injectées par JS -->
-    </div>
+    <div id="requests-drawer-list" class="flex-1 overflow-y-auto p-4 space-y-3 bg-editorialBg"></div>
 
     <div class="p-4 bg-white border-t border-editorialLine flex items-center justify-between gap-3">
       <button id="clear-requests-btn" type="button" class="touch-target w-full px-4 py-2.5 rounded-xs border border-red-200 bg-red-50 hover:bg-red-100 text-red-700 text-xs font-bold uppercase tracking-wider transition cursor-pointer">
@@ -887,26 +817,367 @@
   </aside>
 
   <!-- ===================================================================== -->
-  <!-- NOTIFICATION TOAST                                                    -->
+  <!-- ESPACE GÉRANT INTÉGRÉ (CONNEXION PIN + DASHBOARD + QR CODES)         -->
   <!-- ===================================================================== -->
+  <div id="gerant-shell" class="hidden min-h-screen flex flex-col">
+    <!-- Écran de connexion PIN Gérant -->
+    <div id="gerant-login-screen" class="min-h-screen flex items-center justify-center p-4 bg-editorialDark">
+      <div class="bg-white rounded-xs border border-editorialLine max-w-md w-full p-6 sm:p-8 shadow-2xl space-y-6">
+        <div class="text-center space-y-2">
+          <span class="inline-block px-3 py-1 rounded-xs bg-brandRed text-white font-extrabold text-xs tracking-wider uppercase">
+            IVOIRE RÉSIDENCES • GÉRANT
+          </span>
+          <h1 class="text-xl sm:text-2xl font-extrabold text-editorialDark tracking-tight uppercase pt-1">
+            Espace Administration
+          </h1>
+          <p class="text-xs sm:text-sm text-editorialMuted">
+            Connectez-vous pour gérer les disponibilités, modifier vos résidences et générer les QR Codes clients.
+          </p>
+        </div>
+
+        <form id="gerant-login-form" class="space-y-4">
+          <div>
+            <label for="gerant-pin-input" class="block text-[11px] font-extrabold uppercase tracking-wider text-editorialMuted mb-1.5">
+              Code PIN Gérant
+            </label>
+            <input
+              id="gerant-pin-input"
+              type="password"
+              inputmode="numeric"
+              maxlength="8"
+              placeholder="••••"
+              required
+              class="touch-target w-full rounded-xs border border-editorialLine bg-editorialBg/60 px-4 text-center text-lg font-extrabold tracking-[0.4em] text-editorialDark focus:outline-none focus:border-brandRed focus:bg-white"
+            />
+            <p class="text-[11px] text-editorialMuted mt-1.5 text-center">
+              Code par défaut : <strong class="text-editorialDark">2026</strong> (modifiable dans les paramètres)
+            </p>
+          </div>
+
+          <p id="gerant-login-error" class="hidden text-xs font-bold text-red-600 text-center bg-red-50 border border-red-200 rounded-xs py-2">
+            Code PIN incorrect. Veuillez réessayer.
+          </p>
+
+          <button type="submit" class="touch-target w-full rounded-xs bg-brandRed hover:bg-brandRed-hover text-white font-extrabold text-xs uppercase tracking-[0.14em] transition cursor-pointer">
+            Accéder au tableau de bord
+          </button>
+        </form>
+
+        <div class="pt-3 border-t border-editorialLine text-center">
+          <button id="gerant-back-to-client-btn" type="button" class="text-xs font-bold text-editorialMuted hover:text-editorialDark transition cursor-pointer">
+            ← Retourner sur le catalogue client
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Tableau de bord Gérant -->
+    <div id="gerant-dashboard" class="hidden min-h-screen flex flex-col">
+      <header class="sticky top-0 z-40 bg-editorialDark text-white border-b border-slate-700">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-3">
+          <div class="flex items-center gap-3">
+            <span class="px-2.5 py-1 rounded-xs bg-brandRed text-white font-extrabold text-xs tracking-wider uppercase">
+              IVOIRE RÉSIDENCES
+            </span>
+            <span class="text-xs sm:text-sm font-extrabold uppercase tracking-wider text-slate-200">
+              Espace Gérant
+            </span>
+          </div>
+
+          <div class="flex items-center gap-2">
+            <button id="gerant-view-client-btn" type="button" class="touch-target inline-flex items-center gap-1.5 px-3 py-2 rounded-xs bg-white/10 hover:bg-white/20 text-white text-xs font-bold transition cursor-pointer">
+              <span>Voir catalogue client</span>
+            </button>
+
+            <button id="gerant-new-res-btn" type="button" class="touch-target inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xs bg-brandRed hover:bg-brandRed-hover text-white text-xs font-extrabold uppercase tracking-wider transition cursor-pointer">
+              <span>+ Nouvelle résidence</span>
+            </button>
+
+            <button id="gerant-logout-btn" type="button" title="Verrouiller l'espace gérant" class="touch-target px-3 py-2 rounded-xs bg-slate-700 hover:bg-slate-600 text-slate-200 text-xs font-bold transition cursor-pointer">
+              Quitter
+            </button>
+          </div>
+        </div>
+      </header>
+
+      <main class="max-w-7xl mx-auto w-full px-4 sm:px-6 lg:px-8 py-6 sm:py-8 space-y-6 flex-1">
+        <!-- KPIs Gérant -->
+        <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
+          <div class="bg-white rounded-xs border border-editorialLine p-4 shadow-2xs">
+            <span class="text-[11px] font-extrabold uppercase tracking-wider text-editorialMuted">Parc Total</span>
+            <p id="kpi-total-res" class="text-2xl font-extrabold text-editorialDark mt-1">50</p>
+            <span class="text-xs text-editorialMuted">Résidences enregistrées</span>
+          </div>
+          <div class="bg-white rounded-xs border border-editorialLine p-4 shadow-2xs">
+            <span class="text-[11px] font-extrabold uppercase tracking-wider text-editorialMuted">En ligne (Actives)</span>
+            <p id="kpi-active-res" class="text-2xl font-extrabold text-wa mt-1">50</p>
+            <span class="text-xs text-editorialMuted">Visibles sur le catalogue</span>
+          </div>
+          <div class="bg-white rounded-xs border border-editorialLine p-4 shadow-2xs">
+            <span class="text-[11px] font-extrabold uppercase tracking-wider text-editorialMuted">Nuits Bloquées</span>
+            <p id="kpi-blocked-nights" class="text-2xl font-extrabold text-brandRed mt-1">0</p>
+            <span class="text-xs text-editorialMuted">Dates réservées au calendrier</span>
+          </div>
+          <div class="bg-white rounded-xs border border-editorialLine p-4 shadow-2xs flex flex-col justify-between">
+            <div>
+              <span class="text-[11px] font-extrabold uppercase tracking-wider text-editorialMuted">Sécurité & Sauvegarde</span>
+              <p class="text-xs font-semibold text-editorialDark mt-1">PIN Gérant & Export JSON</p>
+            </div>
+            <div class="flex flex-wrap items-center gap-2 mt-2">
+              <button id="gerant-change-pin-btn" type="button" class="px-2.5 py-1.5 rounded-xs bg-editorialBg hover:bg-slate-200 border border-editorialLine text-[11px] font-bold text-editorialDark cursor-pointer">
+                Changer PIN
+              </button>
+              <button id="gerant-export-json-btn" type="button" class="px-2.5 py-1.5 rounded-xs bg-editorialBg hover:bg-slate-200 border border-editorialLine text-[11px] font-bold text-editorialDark cursor-pointer">
+                Exporter JSON
+              </button>
+              <button id="gerant-reset-catalog-btn" type="button" class="px-2.5 py-1.5 rounded-xs bg-red-50 hover:bg-red-100 border border-red-200 text-[11px] font-bold text-red-700 cursor-pointer">
+                Réinitialiser 50
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Filtres Gérant -->
+        <div class="bg-white rounded-xs border border-editorialLine p-4 shadow-2xs">
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+            <div>
+              <label for="mgr-filter-ville" class="block text-[11px] font-extrabold uppercase tracking-wider text-editorialMuted mb-1">Ville</label>
+              <select id="mgr-filter-ville" class="touch-target w-full rounded-xs border border-editorialLine bg-editorialBg/60 px-3 text-sm font-semibold text-editorialDark">
+                <option value="">Toutes les villes</option>
+                <option value="Abidjan">Abidjan</option>
+                <option value="Yamoussoukro">Yamoussoukro</option>
+              </select>
+            </div>
+            <div>
+              <label for="mgr-filter-cat" class="block text-[11px] font-extrabold uppercase tracking-wider text-editorialMuted mb-1">Catégorie</label>
+              <select id="mgr-filter-cat" class="touch-target w-full rounded-xs border border-editorialLine bg-editorialBg/60 px-3 text-sm font-semibold text-editorialDark">
+                <option value="">Toutes les catégories</option>
+                <option value="Studio">Studio</option>
+                <option value="Chambre salon">Chambre salon</option>
+                <option value="Deux chambres salon">Deux chambres salon</option>
+                <option value="Trois chambres salon">Trois chambres salon</option>
+                <option value="Villa">Villa</option>
+              </select>
+            </div>
+            <div class="sm:col-span-2">
+              <label for="mgr-filter-search" class="block text-[11px] font-extrabold uppercase tracking-wider text-editorialMuted mb-1">Rechercher une résidence</label>
+              <input id="mgr-filter-search" type="text" placeholder="Nom, quartier, commune, ID..." class="touch-target w-full rounded-xs border border-editorialLine bg-editorialBg/60 px-3 text-sm font-medium text-editorialDark" />
+            </div>
+          </div>
+        </div>
+
+        <!-- Liste des résidences Gérant -->
+        <div class="bg-white rounded-xs border border-editorialLine shadow-2xs overflow-hidden">
+          <div class="px-5 py-4 border-b border-editorialLine flex flex-wrap items-center justify-between gap-2">
+            <h2 class="text-sm font-extrabold uppercase tracking-wider text-editorialDark">
+              Gestion du parc & Génération des QR Codes Clients
+            </h2>
+            <span id="mgr-count-label" class="text-xs font-bold text-editorialMuted">50 résidences</span>
+          </div>
+
+          <div id="mgr-residences-list" class="divide-y divide-editorialLine"></div>
+        </div>
+      </main>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- MODALE GÉRANT 1 : GÉNÉRATEUR DE QR CODE VERROUILLÉ POUR LE CLIENT   -->
+  <!-- ===================================================================== -->
+  <div id="mgr-qr-modal" class="hidden fixed inset-0 z-50 bg-slate-900/65 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white rounded-xs border border-editorialLine max-w-md w-full shadow-2xl overflow-hidden">
+      <div class="p-4 bg-editorialDark text-white flex items-center justify-between">
+        <div class="flex items-center gap-2">
+          <span class="w-2.5 h-2.5 rounded-full bg-brandRed"></span>
+          <h3 class="text-xs sm:text-sm font-extrabold uppercase tracking-wider">QR Code Client Verrouillé</h3>
+        </div>
+        <button id="mgr-close-qr-btn" type="button" class="touch-target w-9 h-9 rounded-xs bg-white/10 hover:bg-white/20 flex items-center justify-center text-white cursor-pointer">
+          ✕
+        </button>
+      </div>
+
+      <div class="p-6 text-center space-y-4">
+        <div>
+          <span id="mgr-qr-badge" class="inline-block px-2.5 py-0.5 rounded-xs bg-brandRed-soft text-brandRed-text text-[11px] font-extrabold uppercase tracking-wider">
+            RÉSIDENCE
+          </span>
+          <h4 id="mgr-qr-title" class="text-lg font-extrabold text-editorialDark mt-1"></h4>
+          <p class="text-xs text-editorialMuted mt-1">
+            Lorsque le client scanne ce QR Code, il accède <strong>uniquement</strong> à cette résidence (galerie, calendrier, simulation et réservation WhatsApp), sans accès au catalogue global ni à l'espace gérant.
+          </p>
+        </div>
+
+        <div class="bg-editorialBg p-4 rounded-xs border border-editorialLine inline-block mx-auto">
+          <div id="gerant-qr-container" class="w-[210px] h-[210px] flex items-center justify-center bg-white p-2 rounded-xs"></div>
+        </div>
+
+        <p id="mgr-qr-url" class="text-[11px] font-mono text-editorialMuted break-all bg-editorialBg/70 p-2 rounded-xs border border-editorialLine"></p>
+
+        <div class="grid grid-cols-2 gap-2.5">
+          <button id="mgr-copy-qr-link-btn" type="button" class="touch-target px-3 py-2.5 rounded-xs border border-editorialLine bg-editorialBg hover:bg-slate-200 text-editorialDark text-xs font-extrabold uppercase tracking-wider cursor-pointer">
+            Copier le lien QR
+          </button>
+          <button id="mgr-download-qr-btn" type="button" class="touch-target px-3 py-2.5 rounded-xs bg-brandRed hover:bg-brandRed-hover text-white text-xs font-extrabold uppercase tracking-wider cursor-pointer">
+            Télécharger PNG
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- MODALE GÉRANT 2 : CALENDRIER & BLOQUAGE DES DATES                   -->
+  <!-- ===================================================================== -->
+  <div id="mgr-cal-modal" class="hidden fixed inset-0 z-50 bg-slate-900/65 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white rounded-xs border border-editorialLine max-w-lg w-full shadow-2xl overflow-hidden">
+      <div class="p-4 bg-editorialDark text-white flex items-center justify-between">
+        <div>
+          <h3 class="text-xs sm:text-sm font-extrabold uppercase tracking-wider">Calendrier & Disponibilités</h3>
+          <p id="mgr-cal-res-subtitle" class="text-xs text-slate-300 mt-0.5"></p>
+        </div>
+        <button id="mgr-close-cal-btn" type="button" class="touch-target w-9 h-9 rounded-xs bg-white/10 hover:bg-white/20 flex items-center justify-center text-white cursor-pointer">
+          ✕
+        </button>
+      </div>
+
+      <div class="p-5 space-y-4">
+        <p class="text-xs text-editorialMuted">
+          Cliquez sur une date pour la <strong>bloquer (rouge = réservée)</strong> ou la <strong>libérer (blanc = disponible)</strong>. La mise à jour est immédiate sur la fiche client.
+        </p>
+
+        <div class="bg-editorialBg/60 rounded-xs p-3.5 border border-editorialLine">
+          <div class="flex items-center justify-between mb-3">
+            <button id="mgr-cal-prev-btn" type="button" class="touch-target w-10 h-10 rounded-xs bg-white border border-editorialLine font-bold cursor-pointer">‹</button>
+            <span id="mgr-cal-month-label" class="text-sm font-extrabold text-editorialDark capitalize"></span>
+            <button id="mgr-cal-next-btn" type="button" class="touch-target w-10 h-10 rounded-xs bg-white border border-editorialLine font-bold cursor-pointer">›</button>
+          </div>
+
+          <div class="grid grid-cols-7 gap-1 text-center text-[11px] font-bold text-editorialMuted mb-1.5">
+            <span>Lun</span><span>Mar</span><span>Mer</span><span>Jeu</span><span>Ven</span><span>Sam</span><span>Dim</span>
+          </div>
+
+          <div id="mgr-cal-days-grid" class="grid grid-cols-7 gap-1"></div>
+
+          <div class="flex items-center gap-4 mt-3 pt-2.5 border-t border-editorialLine text-[11px] font-bold">
+            <span class="inline-flex items-center gap-1.5"><span class="w-3 h-3 rounded-xs bg-white border border-editorialLine inline-block"></span>Libre</span>
+            <span class="inline-flex items-center gap-1.5"><span class="w-3 h-3 rounded-xs bg-brandRed inline-block"></span>Bloquée / Réservée</span>
+          </div>
+        </div>
+
+        <div class="flex items-center justify-between gap-2">
+          <button id="mgr-clear-all-dates-btn" type="button" class="touch-target px-3 py-2 rounded-xs border border-editorialLine bg-editorialBg hover:bg-slate-200 text-xs font-bold text-editorialDark cursor-pointer">
+            Tout libérer
+          </button>
+          <button id="mgr-done-cal-btn" type="button" class="touch-target px-5 py-2.5 rounded-xs bg-wa hover:bg-wa-hover text-white text-xs font-extrabold uppercase tracking-wider cursor-pointer">
+            Enregistrer & Fermer
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- MODALE GÉRANT 3 : CRÉER / MODIFIER UNE RÉSIDENCE                      -->
+  <!-- ===================================================================== -->
+  <div id="mgr-edit-modal" class="hidden fixed inset-0 z-50 bg-slate-900/65 backdrop-blur-xs flex items-center justify-center p-4 overflow-y-auto">
+    <div class="bg-white rounded-xs border border-editorialLine max-w-xl w-full shadow-2xl overflow-hidden my-8">
+      <div class="p-4 bg-editorialDark text-white flex items-center justify-between">
+        <h3 id="mgr-edit-modal-title" class="text-xs sm:text-sm font-extrabold uppercase tracking-wider">Modifier la résidence</h3>
+        <button id="mgr-close-edit-btn" type="button" class="touch-target w-9 h-9 rounded-xs bg-white/10 hover:bg-white/20 flex items-center justify-center text-white cursor-pointer">
+          ✕
+        </button>
+      </div>
+
+      <form id="mgr-edit-form" class="p-5 space-y-4">
+        <input type="hidden" id="edit-res-id" />
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+          <div>
+            <label for="edit-res-title" class="block text-[11px] font-extrabold uppercase tracking-wider text-editorialMuted mb-1">Nom de la résidence *</label>
+            <input id="edit-res-title" type="text" required class="touch-target w-full rounded-xs border border-editorialLine bg-editorialBg/60 px-3 text-sm font-bold text-editorialDark" />
+          </div>
+          <div>
+            <label for="edit-res-category" class="block text-[11px] font-extrabold uppercase tracking-wider text-editorialMuted mb-1">Catégorie *</label>
+            <select id="edit-res-category" required class="touch-target w-full rounded-xs border border-editorialLine bg-editorialBg/60 px-3 text-sm font-bold text-editorialDark">
+              <option value="Studio">Studio</option>
+              <option value="Chambre salon">Chambre salon</option>
+              <option value="Deux chambres salon">Deux chambres salon</option>
+              <option value="Trois chambres salon">Trois chambres salon</option>
+              <option value="Villa">Villa</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3.5">
+          <div>
+            <label for="edit-res-ville" class="block text-[11px] font-extrabold uppercase tracking-wider text-editorialMuted mb-1">Ville *</label>
+            <select id="edit-res-ville" required class="touch-target w-full rounded-xs border border-editorialLine bg-editorialBg/60 px-3 text-sm font-bold text-editorialDark">
+              <option value="Abidjan">Abidjan</option>
+              <option value="Yamoussoukro">Yamoussoukro</option>
+            </select>
+          </div>
+          <div>
+            <label for="edit-res-commune" class="block text-[11px] font-extrabold uppercase tracking-wider text-editorialMuted mb-1">Commune *</label>
+            <input id="edit-res-commune" type="text" required placeholder="Ex: Cocody" class="touch-target w-full rounded-xs border border-editorialLine bg-editorialBg/60 px-3 text-sm font-bold text-editorialDark" />
+          </div>
+          <div>
+            <label for="edit-res-quartier" class="block text-[11px] font-extrabold uppercase tracking-wider text-editorialMuted mb-1">Quartier *</label>
+            <input id="edit-res-quartier" type="text" required placeholder="Ex: Riviera Palmeraie" class="touch-target w-full rounded-xs border border-editorialLine bg-editorialBg/60 px-3 text-sm font-bold text-editorialDark" />
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+          <div>
+            <label for="edit-res-price" class="block text-[11px] font-extrabold uppercase tracking-wider text-editorialMuted mb-1">Prix (FCFA) *</label>
+            <input id="edit-res-price" type="number" min="1000" step="500" required class="touch-target w-full rounded-xs border border-editorialLine bg-editorialBg/60 px-3 text-sm font-extrabold text-editorialDark" />
+          </div>
+          <div>
+            <label for="edit-res-landmark" class="block text-[11px] font-extrabold uppercase tracking-wider text-editorialMuted mb-1">Point de repère public *</label>
+            <input id="edit-res-landmark" type="text" required class="touch-target w-full rounded-xs border border-editorialLine bg-editorialBg/60 px-3 text-sm font-medium text-editorialDark" />
+          </div>
+        </div>
+
+        <div>
+          <label for="edit-res-photo1" class="block text-[11px] font-extrabold uppercase tracking-wider text-editorialMuted mb-1">URL Photo principale (optionnel)</label>
+          <input id="edit-res-photo1" type="url" placeholder="https://..." class="touch-target w-full rounded-xs border border-editorialLine bg-editorialBg/60 px-3 text-xs font-mono text-editorialDark" />
+        </div>
+
+        <div>
+          <label for="edit-res-desc" class="block text-[11px] font-extrabold uppercase tracking-wider text-editorialMuted mb-1">Description *</label>
+          <textarea id="edit-res-desc" rows="3" required class="w-full rounded-xs border border-editorialLine bg-editorialBg/60 p-3 text-sm text-editorialDark"></textarea>
+        </div>
+
+        <div class="flex items-center justify-end gap-2 pt-2 border-t border-editorialLine">
+          <button type="button" id="mgr-cancel-edit-btn" class="touch-target px-4 py-2.5 rounded-xs border border-editorialLine bg-editorialBg text-xs font-bold text-editorialDark cursor-pointer">
+            Annuler
+          </button>
+          <button type="submit" class="touch-target px-5 py-2.5 rounded-xs bg-brandRed hover:bg-brandRed-hover text-white text-xs font-extrabold uppercase tracking-wider cursor-pointer">
+            Enregistrer
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- NOTIFICATION TOAST PARTAGÉE -->
   <div id="toast-notification" role="status" aria-live="polite" class="fixed bottom-5 left-1/2 -translate-x-1/2 z-50 pointer-events-none opacity-0 transition-all duration-300 transform translate-y-3">
     <div class="bg-editorialDark text-white px-4 py-3 rounded-xs shadow-xl border-l-4 border-brandRed flex items-center gap-2.5 text-xs sm:text-sm font-bold">
       <span id="toast-message">Action effectuée</span>
     </div>
   </div>
 
-  <!-- ===================================================================== -->
-  <!-- APPLICATION JAVASCRIPT VANILLA ES6+ AUTONOME                          -->
-  <!-- ===================================================================== -->
   <script>
     (() => {
       'use strict';
 
       // ===================================================================
-      // 1. CONSTANTES & UTILITAIRES DE DATES / FORMATAGE / PRESSE-PAPIERS
+      // 1. CONSTANTES & UTILITAIRES
       // ===================================================================
       const WHATSAPP_NUMBER = '2250799403648';
-      const STORAGE_KEY = 'ivoire_residences_requests_v1';
+      const STORAGE_KEY_REQUESTS = 'ivoire_residences_requests_v1';
+      const STORAGE_KEY_RESIDENCES = 'ivoire_residences_catalog_v2';
+      const STORAGE_KEY_PIN = 'ivoire_residences_gerant_pin_v1';
+      const DEFAULT_GERANT_PIN = '2026';
       const ITEMS_PER_PAGE = 12;
 
       const CATEGORIES = [
@@ -970,9 +1241,7 @@
           try {
             await navigator.clipboard.writeText(text);
             return true;
-          } catch (_) {
-            // Fallback en dessous
-          }
+          } catch (_) {}
         }
         try {
           const ta = document.createElement('textarea');
@@ -991,11 +1260,11 @@
       }
 
       function formatFCFA(amount) {
-        return amount.toString().replace(/\B(?=(\d{3})+(?!\d))/g, ' ') + ' FCFA';
+        return Number(amount || 0).toString().replace(/\B(?=(\d{3})+(?!\d))/g, ' ') + ' FCFA';
       }
 
       function slugify(str) {
-        return str
+        return String(str || '')
           .toLowerCase()
           .normalize('NFD')
           .replace(/[\u0300-\u036f]/g, '')
@@ -1045,7 +1314,7 @@
       const TOMORROW_ISO = addDaysISO(TODAY_ISO, 1);
 
       // ===================================================================
-      // 2. GÉNÉRATION DES 50 RÉSIDENCES (10 QUARTIERS × 5 CATÉGORIES)
+      // 2. DONNÉES DES 50 RÉSIDENCES (10 QUARTIERS × 5 CATÉGORIES)
       // ===================================================================
       const QUARTIER_CONFIG = [
         {
@@ -1170,63 +1439,89 @@
 
       const YOUTUBE_DEMO_IDS = ['LXb3EKWsInQ', 'ysz5S6PUM-U', 'jNQXAC9IVRw', 'aqz-KE-bpKQ'];
 
-      const RESIDENCES = [];
-      let idCounter = 1;
+      function buildDefaultResidences() {
+        const list = [];
+        let idCounter = 1;
+        QUARTIER_CONFIG.forEach((qCfg) => {
+          CATEGORIES.forEach((cat, cIdx) => {
+            const id = idCounter++;
+            const title = qCfg.prefixNames[cIdx];
+            const slug = `${slugify(title)}-${slugify(qCfg.quartier)}-${id}`;
+            const price = qCfg.basePrices[cIdx];
+            const meta = CATEGORY_META[cat];
+            const photos = PHOTO_BANK[cat].map((url, idx) => `${url}&sig=${id}${idx}`);
 
-      QUARTIER_CONFIG.forEach((qCfg) => {
-        CATEGORIES.forEach((cat, cIdx) => {
-          const id = idCounter++;
-          const title = qCfg.prefixNames[cIdx];
-          const slug = `${slugify(title)}-${slugify(qCfg.quartier)}-${id}`;
-          const price = qCfg.basePrices[cIdx];
-          const meta = CATEGORY_META[cat];
-          const photos = PHOTO_BANK[cat].map((url, idx) => `${url}&sig=${id}${idx}`);
+            const blockedDates = [];
+            if (id % 2 === 1) {
+              blockedDates.push(addDaysISO(TODAY_ISO, 2 + (id % 4)));
+              blockedDates.push(addDaysISO(TODAY_ISO, 3 + (id % 4)));
+            }
+            if (id % 3 === 0) {
+              blockedDates.push(addDaysISO(TODAY_ISO, 10 + (id % 5)));
+              blockedDates.push(addDaysISO(TODAY_ISO, 11 + (id % 5)));
+              blockedDates.push(addDaysISO(TODAY_ISO, 12 + (id % 5)));
+            }
 
-          const blockedRanges = [];
-          if (id % 2 === 1) {
-            blockedRanges.push({
-              start: addDaysISO(TODAY_ISO, 2 + (id % 4)),
-              end: addDaysISO(TODAY_ISO, 4 + (id % 4))
+            const youtubeId = (id % 3 === 1) ? YOUTUBE_DEMO_IDS[id % YOUTUBE_DEMO_IDS.length] : null;
+            const locDesc = qCfg.ville === qCfg.commune ? `${qCfg.quartier} (${qCfg.ville})` : `${qCfg.quartier} (${qCfg.commune}, ${qCfg.ville})`;
+            const description = `Découvrez "${title}", un logement de standing (${cat.toLowerCase()}) situé au cœur du quartier ${locDesc}. Parfaitement agencé pour vos séjours d'affaires, vacances en famille ou escales de détente, cet espace offre une literie hôtelière de qualité supérieure, une connexion Wi-Fi stable et un environnement calme et sécurisé.`;
+
+            list.push({
+              id,
+              slug,
+              title,
+              category: cat,
+              ville: qCfg.ville,
+              commune: qCfg.commune,
+              quartier: qCfg.quartier,
+              price,
+              capacityText: meta.chambres,
+              maxGuests: meta.personnes,
+              description,
+              amenities: [...meta.amenities],
+              photos,
+              youtubeId,
+              landmark: qCfg.landmark,
+              mapsUrl: `https://www.google.com/maps/search/?api=1&query=${qCfg.mapsQuery}`,
+              blockedDates: Array.from(new Set(blockedDates)).sort(),
+              published: true
             });
-          }
-          if (id % 3 === 0) {
-            blockedRanges.push({
-              start: addDaysISO(TODAY_ISO, 10 + (id % 5)),
-              end: addDaysISO(TODAY_ISO, 13 + (id % 5))
-            });
-          }
-
-          const youtubeId = (id % 3 === 1) ? YOUTUBE_DEMO_IDS[id % YOUTUBE_DEMO_IDS.length] : null;
-
-          const locDesc = qCfg.ville === qCfg.commune ? `${qCfg.quartier} (${qCfg.ville})` : `${qCfg.quartier} (${qCfg.commune}, ${qCfg.ville})`;
-          const description = `Découvrez "${title}", un logement de standing (${cat.toLowerCase()}) situé au cœur du quartier ${locDesc}. Parfaitement agencé pour vos séjours d'affaires, vacances en famille ou escales de détente, cet espace offre une literie hôtelière de qualité supérieure, une connexion Wi-Fi stable et un environnement calme et sécurisé.`;
-
-          RESIDENCES.push({
-            id,
-            slug,
-            title,
-            category: cat,
-            ville: qCfg.ville,
-            commune: qCfg.commune,
-            quartier: qCfg.quartier,
-            price,
-            capacityText: `${meta.chambres}`,
-            maxGuests: meta.personnes,
-            description,
-            amenities: meta.amenities,
-            photos,
-            youtubeId,
-            landmark: qCfg.landmark,
-            mapsUrl: `https://www.google.com/maps/search/?api=1&query=${qCfg.mapsQuery}`,
-            blockedRanges
           });
         });
-      });
+        return list;
+      }
+
+      function loadResidencesStore() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY_RESIDENCES);
+          if (raw) {
+            const parsed = JSON.parse(raw);
+            if (Array.isArray(parsed) && parsed.length > 0) {
+              return parsed;
+            }
+          }
+        } catch (_) {}
+        const initial = buildDefaultResidences();
+        try {
+          localStorage.setItem(STORAGE_KEY_RESIDENCES, JSON.stringify(initial));
+        } catch (_) {}
+        return initial;
+      }
+
+      function saveResidencesStore(list) {
+        try {
+          localStorage.setItem(STORAGE_KEY_RESIDENCES, JSON.stringify(list));
+        } catch (_) {}
+      }
 
       // ===================================================================
       // 3. ÉTAT APPLICATIF GLOBAL
       // ===================================================================
+      let RESIDENCES = loadResidencesStore();
+
       const state = {
+        mode: 'catalogue', // 'catalogue' | 'detail' | 'qr-locked' | 'gerant'
+        lockedSlug: null,
         filters: {
           ville: '',
           commune: '',
@@ -1245,28 +1540,39 @@
           selectingStep: 'start'
         },
         savedRequests: [],
-        currentQrUrl: '',
-        currentQrFilename: 'ivoire-residences-qr.png'
+        gerant: {
+          calResId: null,
+          calViewYear: TODAY_DATE.getFullYear(),
+          calViewMonth: TODAY_DATE.getMonth(),
+          currentQrUrl: '',
+          currentQrFilename: 'qr-client-residence.png'
+        }
       };
 
       // ===================================================================
       // 4. RÉFÉRENCES DOM
       // ===================================================================
       const dom = {
+        clientShell: document.getElementById('client-shell'),
+        gerantShell: document.getElementById('gerant-shell'),
+
         navLogoBtn: document.getElementById('nav-logo-btn'),
+        clientDesktopNav: document.getElementById('client-desktop-nav'),
+        clientMobileNav: document.getElementById('client-mobile-nav'),
         navLinkCatalogue: document.getElementById('nav-link-catalogue'),
         navLinkHow: document.getElementById('nav-link-how'),
         navLinkInfos: document.getElementById('nav-link-infos'),
         mobNavCatalogue: document.getElementById('mob-nav-catalogue'),
         mobNavHow: document.getElementById('mob-nav-how'),
         mobNavInfos: document.getElementById('mob-nav-infos'),
-        openGlobalQrBtn: document.getElementById('open-global-qr-btn'),
-        openQrCatalogueInfoBtn: document.getElementById('open-qr-catalogue-info-btn'),
         openRequestsDrawerBtn: document.getElementById('open-requests-drawer-btn'),
         requestsBadgeCount: document.getElementById('requests-badge-count'),
+        openGerantPortalBtn: document.getElementById('open-gerant-portal-btn'),
 
         viewCatalogue: document.getElementById('view-catalogue'),
         viewDetail: document.getElementById('view-detail'),
+        qrLockedBanner: document.getElementById('qr-locked-banner'),
+        detailTopbar: document.getElementById('detail-topbar'),
 
         filterVille: document.getElementById('filter-ville'),
         filterCommune: document.getElementById('filter-commune'),
@@ -1285,7 +1591,6 @@
         loadMoreRemaining: document.getElementById('load-more-remaining'),
 
         backToCatalogueBtn: document.getElementById('back-to-catalogue-btn'),
-        detailOpenQrBtn: document.getElementById('detail-open-qr-btn'),
         copyResidenceLinkBtn: document.getElementById('copy-residence-link-btn'),
         detailMainPhoto: document.getElementById('detail-main-photo'),
         detailBadgeCategory: document.getElementById('detail-badge-category'),
@@ -1320,26 +1625,77 @@
         reserveWhatsappBtn: document.getElementById('reserve-whatsapp-btn'),
         saveSimulationBtn: document.getElementById('save-simulation-btn'),
 
-        qrModalBackdrop: document.getElementById('qr-modal-backdrop'),
-        closeQrModalBtn: document.getElementById('close-qr-modal-btn'),
-        qrModalBadge: document.getElementById('qr-modal-badge'),
-        qrModalSubtitle: document.getElementById('qr-modal-subtitle'),
-        qrCodeContainer: document.getElementById('qr-code-container'),
-        qrModalUrlText: document.getElementById('qr-modal-url-text'),
-        qrCopyUrlBtn: document.getElementById('qr-copy-url-btn'),
-        qrDownloadBtn: document.getElementById('qr-download-btn'),
-
         requestsDrawerBackdrop: document.getElementById('requests-drawer-backdrop'),
         requestsDrawer: document.getElementById('requests-drawer'),
         closeRequestsDrawerBtn: document.getElementById('close-requests-drawer-btn'),
         requestsDrawerList: document.getElementById('requests-drawer-list'),
         clearRequestsBtn: document.getElementById('clear-requests-btn'),
+
+        // Gérant DOM
+        gerantLoginScreen: document.getElementById('gerant-login-screen'),
+        gerantLoginForm: document.getElementById('gerant-login-form'),
+        gerantPinInput: document.getElementById('gerant-pin-input'),
+        gerantLoginError: document.getElementById('gerant-login-error'),
+        gerantBackToClientBtn: document.getElementById('gerant-back-to-client-btn'),
+        gerantDashboard: document.getElementById('gerant-dashboard'),
+        gerantViewClientBtn: document.getElementById('gerant-view-client-btn'),
+        gerantLogoutBtn: document.getElementById('gerant-logout-btn'),
+        gerantNewResBtn: document.getElementById('gerant-new-res-btn'),
+        gerantChangePinBtn: document.getElementById('gerant-change-pin-btn'),
+        gerantExportJsonBtn: document.getElementById('gerant-export-json-btn'),
+        gerantResetCatalogBtn: document.getElementById('gerant-reset-catalog-btn'),
+
+        kpiTotalRes: document.getElementById('kpi-total-res'),
+        kpiActiveRes: document.getElementById('kpi-active-res'),
+        kpiBlockedNights: document.getElementById('kpi-blocked-nights'),
+
+        mgrFilterVille: document.getElementById('mgr-filter-ville'),
+        mgrFilterCat: document.getElementById('mgr-filter-cat'),
+        mgrFilterSearch: document.getElementById('mgr-filter-search'),
+        mgrCountLabel: document.getElementById('mgr-count-label'),
+        mgrResidencesList: document.getElementById('mgr-residences-list'),
+
+        mgrQrModal: document.getElementById('mgr-qr-modal'),
+        mgrCloseQrBtn: document.getElementById('mgr-close-qr-btn'),
+        mgrQrBadge: document.getElementById('mgr-qr-badge'),
+        mgrQrTitle: document.getElementById('mgr-qr-title'),
+        gerantQrContainer: document.getElementById('gerant-qr-container'),
+        mgrQrUrl: document.getElementById('mgr-qr-url'),
+        mgrCopyQrLinkBtn: document.getElementById('mgr-copy-qr-link-btn'),
+        mgrDownloadQrBtn: document.getElementById('mgr-download-qr-btn'),
+
+        mgrCalModal: document.getElementById('mgr-cal-modal'),
+        mgrCloseCalBtn: document.getElementById('mgr-close-cal-btn'),
+        mgrDoneCalBtn: document.getElementById('mgr-done-cal-btn'),
+        mgrClearAllDatesBtn: document.getElementById('mgr-clear-all-dates-btn'),
+        mgrCalResSubtitle: document.getElementById('mgr-cal-res-subtitle'),
+        mgrCalPrevBtn: document.getElementById('mgr-cal-prev-btn'),
+        mgrCalNextBtn: document.getElementById('mgr-cal-next-btn'),
+        mgrCalMonthLabel: document.getElementById('mgr-cal-month-label'),
+        mgrCalDaysGrid: document.getElementById('mgr-cal-days-grid'),
+
+        mgrEditModal: document.getElementById('mgr-edit-modal'),
+        mgrEditModalTitle: document.getElementById('mgr-edit-modal-title'),
+        mgrCloseEditBtn: document.getElementById('mgr-close-edit-btn'),
+        mgrCancelEditBtn: document.getElementById('mgr-cancel-edit-btn'),
+        mgrEditForm: document.getElementById('mgr-edit-form'),
+        editResId: document.getElementById('edit-res-id'),
+        editResTitle: document.getElementById('edit-res-title'),
+        editResCategory: document.getElementById('edit-res-category'),
+        editResVille: document.getElementById('edit-res-ville'),
+        editResCommune: document.getElementById('edit-res-commune'),
+        editResQuartier: document.getElementById('edit-res-quartier'),
+        editResPrice: document.getElementById('edit-res-price'),
+        editResLandmark: document.getElementById('edit-res-landmark'),
+        editResPhoto1: document.getElementById('edit-res-photo1'),
+        editResDesc: document.getElementById('edit-res-desc'),
+
         toastNotification: document.getElementById('toast-notification'),
         toastMessage: document.getElementById('toast-message')
       };
 
       // ===================================================================
-      // 5. TOAST NOTIFICATION & GÉNÉRATEUR DE QR CODE
+      // 5. TOAST NOTIFICATION
       // ===================================================================
       let toastTimer = null;
       function showToast(message) {
@@ -1354,72 +1710,12 @@
         }, 3000);
       }
 
-      function openQrModal(targetUrl, badgeText, subtitleText, filename) {
-        state.currentQrUrl = targetUrl;
-        state.currentQrFilename = filename;
-
-        dom.qrModalBadge.textContent = badgeText;
-        dom.qrModalSubtitle.textContent = subtitleText;
-        dom.qrModalUrlText.textContent = targetUrl;
-        dom.qrCodeContainer.innerHTML = '';
-
-        if (typeof window.QRCode === 'function') {
-          new window.QRCode(dom.qrCodeContainer, {
-            text: targetUrl,
-            width: 194,
-            height: 194,
-            colorDark: '#26292E',
-            colorLight: '#FFFFFF',
-            correctLevel: window.QRCode.CorrectLevel.M
-          });
-        } else {
-          // Secours API QR publique si script externe bloqué hors-ligne
-          const img = document.createElement('img');
-          img.src = `https://api.qrserver.com/v1/create-qr-code/?size=194x194&data=${encodeURIComponent(targetUrl)}`;
-          img.alt = 'QR Code de partage';
-          img.width = 194;
-          img.height = 194;
-          dom.qrCodeContainer.appendChild(img);
-        }
-
-        dom.qrModalBackdrop.classList.remove('hidden');
-      }
-
-      function closeQrModal() {
-        dom.qrModalBackdrop.classList.add('hidden');
-      }
-
-      function downloadCurrentQrPng() {
-        const canvas = dom.qrCodeContainer.querySelector('canvas');
-        const img = dom.qrCodeContainer.querySelector('img');
-        let dataUrl = '';
-
-        if (canvas) {
-          dataUrl = canvas.toDataURL('image/png');
-        } else if (img && img.src) {
-          dataUrl = img.src;
-        }
-
-        if (!dataUrl) {
-          showToast('QR Code en cours de génération...');
-          return;
-        }
-
-        const link = document.createElement('a');
-        link.href = dataUrl;
-        link.download = state.currentQrFilename;
-        document.body.appendChild(link);
-        link.click();
-        document.body.removeChild(link);
-        showToast('Téléchargement du QR Code lancé !');
-      }
-
       // ===================================================================
-      // 6. LOCALSTORAGE : MES DEMANDES
+      // 6. LOCALSTORAGE : MES DEMANDES CLIENT
       // ===================================================================
       function loadSavedRequests() {
         try {
-          const raw = localStorage.getItem(STORAGE_KEY);
+          const raw = localStorage.getItem(STORAGE_KEY_REQUESTS);
           state.savedRequests = raw ? JSON.parse(raw) : [];
         } catch (err) {
           state.savedRequests = [];
@@ -1429,10 +1725,8 @@
 
       function persistSavedRequests() {
         try {
-          localStorage.setItem(STORAGE_KEY, JSON.stringify(state.savedRequests));
-        } catch (err) {
-          // Ignore quota errors gracefully
-        }
+          localStorage.setItem(STORAGE_KEY_REQUESTS, JSON.stringify(state.savedRequests));
+        } catch (err) {}
         renderSavedRequestsDrawer();
       }
 
@@ -1465,6 +1759,7 @@
         dom.requestsDrawerList.innerHTML = state.savedRequests
           .map((item) => {
             const waUrl = `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(item.waMessage)}`;
+            const showSheetBtn = state.mode !== 'qr-locked';
             return `
               <div class="bg-white rounded-xs border border-editorialLine p-3.5 shadow-2xs space-y-2.5">
                 <div class="flex items-start justify-between gap-2">
@@ -1497,10 +1792,14 @@
                   </div>
                 </div>
 
-                <div class="grid grid-cols-2 gap-2">
-                  <button type="button" data-open-slug="${item.slug}" class="touch-target px-3 py-2 rounded-xs border border-editorialLine bg-editorialBg/70 hover:bg-slate-200/70 text-editorialDark text-xs font-bold transition cursor-pointer">
-                    Voir la fiche
-                  </button>
+                <div class="${showSheetBtn ? 'grid grid-cols-2 gap-2' : ''}">
+                  ${
+                    showSheetBtn
+                      ? `<button type="button" data-open-slug="${item.slug}" class="touch-target px-3 py-2 rounded-xs border border-editorialLine bg-editorialBg/70 hover:bg-slate-200/70 text-editorialDark text-xs font-bold transition cursor-pointer">
+                          Voir la fiche
+                        </button>`
+                      : ''
+                  }
                   <a href="${waUrl}" target="_blank" rel="noopener noreferrer" class="touch-target px-3 py-2 rounded-xs bg-wa hover:bg-wa-hover text-white text-xs font-bold flex items-center justify-center gap-1 transition">
                     <span>WhatsApp</span>
                   </a>
@@ -1570,6 +1869,7 @@
         const qNorm = search.trim().toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
 
         let list = RESIDENCES.filter((res) => {
+          if (res.published === false) return false;
           if (ville && res.ville !== ville) return false;
           if (commune && res.commune !== commune) return false;
           if (quartier && res.quartier !== quartier) return false;
@@ -1590,7 +1890,7 @@
         } else if (state.sortBy === 'price-desc') {
           list = [...list].sort((a, b) => b.price - a.price);
         } else {
-          list = [...list].sort((a, b) => b.id - a.id);
+          list = [...list].sort((a, b) => a.id - b.id);
         }
 
         return list;
@@ -1629,7 +1929,6 @@
             const keyAmenities = res.amenities.slice(0, 3);
             return `
               <article class="bg-white rounded-xs border border-editorialLine overflow-hidden hover:border-slate-300 transition flex flex-col">
-                <!-- Photo principale -->
                 <div class="relative aspect-[16/10] bg-slate-200 overflow-hidden group cursor-pointer" data-nav-slug="${res.slug}">
                   <img
                     src="${res.photos[0]}"
@@ -1645,7 +1944,6 @@
                   </div>
                 </div>
 
-                <!-- Contenu carte -->
                 <div class="p-4 flex-1 flex flex-col justify-between space-y-4">
                   <div>
                     <p class="text-[11px] font-extrabold text-brandRed uppercase tracking-wider">
@@ -1658,7 +1956,6 @@
                       ${res.capacityText}
                     </p>
 
-                    <!-- 3 équipements clés -->
                     <div class="flex flex-wrap gap-1.5 mt-3">
                       ${keyAmenities
                         .map(
@@ -1669,7 +1966,6 @@
                     </div>
                   </div>
 
-                  <!-- Pied de carte : Tarif + Bouton -->
                   <div class="pt-3 border-t border-editorialLine flex items-center justify-between gap-2">
                     <div>
                       <span class="block text-[10px] font-extrabold uppercase tracking-wider text-editorialMuted">Prix</span>
@@ -1715,7 +2011,13 @@
       // 8. VUE B : FICHE DÉTAILLÉE, GALERIE, VIDÉO & CALENDRIER INTERACTIF
       // ===================================================================
       function isDateBlocked(res, isoStr) {
-        return res.blockedRanges.some((range) => isoStr >= range.start && isoStr < range.end);
+        if (Array.isArray(res.blockedDates) && res.blockedDates.includes(isoStr)) {
+          return true;
+        }
+        if (Array.isArray(res.blockedRanges)) {
+          return res.blockedRanges.some((range) => isoStr >= range.start && isoStr < range.end);
+        }
+        return false;
       }
 
       function doesRangeOverlapBlocked(res, checkinISO, nights) {
@@ -1872,7 +2174,8 @@
 
       function getResidenceShareUrl(slug) {
         const baseUrl = window.location.href.split('#')[0];
-        return `${baseUrl}#residence/${slug}`;
+        const prefix = state.mode === 'qr-locked' ? '#qr/' : '#residence/';
+        return `${baseUrl}${prefix}${slug}`;
       }
 
       function buildWhatsAppMessage(res, guestName, checkinISO, checkoutISO, nights, totalPrice) {
@@ -1927,15 +2230,65 @@
       }
 
       // ===================================================================
-      // 9. ROUTAGE PAR HASH (#residence/<slug>)
+      // 9. ROUTAGE UNIFIÉ : CATALOGUE / FICHE / QR VERROUILLÉ / GÉRANT
       // ===================================================================
+      function applyQrLockChrome(locked) {
+        if (locked) {
+          dom.qrLockedBanner.classList.remove('hidden');
+          dom.detailTopbar.classList.add('hidden');
+          dom.clientDesktopNav.classList.add('hidden');
+          dom.clientMobileNav.classList.add('hidden');
+          dom.navLogoBtn.disabled = true;
+          dom.navLogoBtn.classList.remove('cursor-pointer');
+          dom.openGerantPortalBtn.classList.add('hidden');
+        } else {
+          dom.qrLockedBanner.classList.add('hidden');
+          dom.detailTopbar.classList.remove('hidden');
+          dom.clientDesktopNav.classList.remove('hidden');
+          dom.clientMobileNav.classList.remove('hidden');
+          dom.navLogoBtn.disabled = false;
+          dom.navLogoBtn.classList.add('cursor-pointer');
+          dom.openGerantPortalBtn.classList.remove('hidden');
+        }
+        renderSavedRequestsDrawer();
+      }
+
+      function enterGerantMode() {
+        closeRequestsDrawer();
+        state.mode = 'gerant';
+        if (window.location.hash !== '#gerant') {
+          history.pushState(null, '', '#gerant');
+        }
+        dom.clientShell.classList.add('hidden');
+        dom.gerantShell.classList.remove('hidden');
+
+        if (sessionStorage.getItem('ivoire_gerant_auth') === '1') {
+          dom.gerantLoginScreen.classList.add('hidden');
+          dom.gerantDashboard.classList.remove('hidden');
+          renderGerantDashboard();
+        } else {
+          dom.gerantDashboard.classList.add('hidden');
+          dom.gerantLoginScreen.classList.remove('hidden');
+        }
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      }
+
       function navigateToCatalogue(scrollToTargetId = null) {
+        if (state.mode === 'qr-locked') return;
+        state.mode = 'catalogue';
+        state.lockedSlug = null;
+        applyQrLockChrome(false);
+
         if (window.location.hash) {
           history.pushState(null, '', window.location.pathname + window.location.search);
         }
+
+        dom.gerantShell.classList.add('hidden');
+        dom.clientShell.classList.remove('hidden');
         dom.viewDetail.classList.add('hidden');
         dom.viewCatalogue.classList.remove('hidden');
         state.activeResidence = null;
+        renderCatalogue();
 
         if (scrollToTargetId) {
           const el = document.getElementById(scrollToTargetId);
@@ -1947,16 +2300,24 @@
         window.scrollTo({ top: 0, behavior: 'smooth' });
       }
 
-      function navigateToResidence(slug) {
+      function navigateToResidence(slug, lockedByQr = false) {
         const res = RESIDENCES.find((r) => r.slug === slug);
         if (!res) {
-          navigateToCatalogue();
+          if (!lockedByQr) navigateToCatalogue();
           return;
         }
-        const targetHash = `#residence/${res.slug}`;
+
+        state.mode = lockedByQr ? 'qr-locked' : 'detail';
+        state.lockedSlug = lockedByQr ? res.slug : null;
+        applyQrLockChrome(lockedByQr);
+
+        const targetHash = lockedByQr ? `#qr/${res.slug}` : `#residence/${res.slug}`;
         if (window.location.hash !== targetHash) {
           history.pushState(null, '', targetHash);
         }
+
+        dom.gerantShell.classList.add('hidden');
+        dom.clientShell.classList.remove('hidden');
         dom.viewCatalogue.classList.add('hidden');
         dom.viewDetail.classList.remove('hidden');
         renderDetailView(res);
@@ -1965,10 +2326,31 @@
 
       function handleHashChange() {
         const hash = window.location.hash;
-        if (hash.startsWith('#residence/')) {
-          const slug = decodeURIComponent(hash.replace('#residence/', ''));
+
+        if (hash === '#gerant') {
+          state.mode = 'gerant';
+          dom.clientShell.classList.add('hidden');
+          dom.gerantShell.classList.remove('hidden');
+          if (sessionStorage.getItem('ivoire_gerant_auth') === '1') {
+            dom.gerantLoginScreen.classList.add('hidden');
+            dom.gerantDashboard.classList.remove('hidden');
+            renderGerantDashboard();
+          } else {
+            dom.gerantDashboard.classList.add('hidden');
+            dom.gerantLoginScreen.classList.remove('hidden');
+          }
+          return;
+        }
+
+        if (hash.startsWith('#qr/')) {
+          const slug = decodeURIComponent(hash.replace('#qr/', ''));
           const res = RESIDENCES.find((r) => r.slug === slug);
           if (res) {
+            state.mode = 'qr-locked';
+            state.lockedSlug = res.slug;
+            applyQrLockChrome(true);
+            dom.gerantShell.classList.add('hidden');
+            dom.clientShell.classList.remove('hidden');
             dom.viewCatalogue.classList.add('hidden');
             dom.viewDetail.classList.remove('hidden');
             renderDetailView(res);
@@ -1976,16 +2358,237 @@
             return;
           }
         }
+
+        if (hash.startsWith('#residence/')) {
+          const slug = decodeURIComponent(hash.replace('#residence/', ''));
+          const res = RESIDENCES.find((r) => r.slug === slug);
+          if (res) {
+            state.mode = 'detail';
+            state.lockedSlug = null;
+            applyQrLockChrome(false);
+            dom.gerantShell.classList.add('hidden');
+            dom.clientShell.classList.remove('hidden');
+            dom.viewCatalogue.classList.add('hidden');
+            dom.viewDetail.classList.remove('hidden');
+            renderDetailView(res);
+            window.scrollTo({ top: 0, behavior: 'instant' });
+            return;
+          }
+        }
+
+        state.mode = 'catalogue';
+        state.lockedSlug = null;
+        applyQrLockChrome(false);
+        dom.gerantShell.classList.add('hidden');
+        dom.clientShell.classList.remove('hidden');
         dom.viewDetail.classList.add('hidden');
         dom.viewCatalogue.classList.remove('hidden');
         state.activeResidence = null;
+        renderCatalogue();
       }
 
       // ===================================================================
-      // 10. ÉCOUTEURS D'ÉVÉNEMENTS
+      // 10. ESPACE GÉRANT : AUTH, DASHBOARD, CALENDRIER & QR CODES CLIENTS
+      // ===================================================================
+      function getStoredPin() {
+        return localStorage.getItem(STORAGE_KEY_PIN) || DEFAULT_GERANT_PIN;
+      }
+
+      // Génère un lien QR pointant vers CE même fichier index.html en mode verrouillé (#qr/<slug>)
+      function buildLockedClientQrUrl(slug) {
+        const cleanBase = window.location.href.split('#')[0].split('?')[0];
+        return `${cleanBase}#qr/${slug}`;
+      }
+
+      function openGerantQrModal(res) {
+        const targetUrl = buildLockedClientQrUrl(res.slug);
+        state.gerant.currentQrUrl = targetUrl;
+        state.gerant.currentQrFilename = `qr-client-${res.slug}.png`;
+
+        dom.mgrQrBadge.textContent = res.ville === res.commune ? `${res.ville} • ${res.quartier}` : `${res.ville} • ${res.commune} • ${res.quartier}`;
+        dom.mgrQrTitle.textContent = `${res.title} (${formatFCFA(res.price)})`;
+        dom.mgrQrUrl.textContent = targetUrl;
+        dom.gerantQrContainer.innerHTML = '';
+
+        if (typeof window.QRCode === 'function') {
+          new window.QRCode(dom.gerantQrContainer, {
+            text: targetUrl,
+            width: 194,
+            height: 194,
+            colorDark: '#26292E',
+            colorLight: '#FFFFFF',
+            correctLevel: window.QRCode.CorrectLevel.M
+          });
+        } else {
+          const img = document.createElement('img');
+          img.src = `https://api.qrserver.com/v1/create-qr-code/?size=194x194&data=${encodeURIComponent(targetUrl)}`;
+          img.alt = 'QR Code client verrouillé';
+          img.width = 194;
+          img.height = 194;
+          dom.gerantQrContainer.appendChild(img);
+        }
+
+        dom.mgrQrModal.classList.remove('hidden');
+      }
+
+      function renderGerantDashboard() {
+        const ville = dom.mgrFilterVille.value;
+        const cat = dom.mgrFilterCat.value;
+        const q = dom.mgrFilterSearch.value.trim().toLowerCase();
+
+        const totalRes = RESIDENCES.length;
+        const activeRes = RESIDENCES.filter((r) => r.published !== false).length;
+        const totalBlocked = RESIDENCES.reduce(
+          (sum, r) => sum + (Array.isArray(r.blockedDates) ? r.blockedDates.length : 0),
+          0
+        );
+
+        dom.kpiTotalRes.textContent = String(totalRes);
+        dom.kpiActiveRes.textContent = String(activeRes);
+        dom.kpiBlockedNights.textContent = String(totalBlocked);
+
+        const filtered = RESIDENCES.filter((r) => {
+          if (ville && r.ville !== ville) return false;
+          if (cat && r.category !== cat) return false;
+          if (q) {
+            const hay = `${r.id} ${r.title} ${r.ville} ${r.commune} ${r.quartier}`.toLowerCase();
+            if (!hay.includes(q)) return false;
+          }
+          return true;
+        });
+
+        dom.mgrCountLabel.textContent = `${filtered.length} résidence${filtered.length > 1 ? 's' : ''}`;
+
+        dom.mgrResidencesList.innerHTML = filtered
+          .map((res) => {
+            const isPub = res.published !== false;
+            const blockedCount = Array.isArray(res.blockedDates) ? res.blockedDates.length : 0;
+            const locText = res.ville === res.commune ? `${res.ville} • ${res.quartier}` : `${res.ville} • ${res.commune} • ${res.quartier}`;
+
+            return `
+              <div class="p-4 sm:px-5 flex flex-col lg:flex-row lg:items-center justify-between gap-4 hover:bg-editorialBg/40 transition">
+                <div class="flex items-start sm:items-center gap-3.5">
+                  <img src="${res.photos[0]}" alt="${res.title}" onerror="this.onerror=null;this.src='${FALLBACK_IMAGE_SVG}';" class="w-20 h-14 rounded-xs object-cover bg-slate-200 shrink-0 border border-editorialLine" />
+                  <div>
+                    <div class="flex flex-wrap items-center gap-2">
+                      <span class="px-2 py-0.5 rounded-xs bg-editorialDark text-white text-[10px] font-extrabold uppercase">${res.category}</span>
+                      <span class="text-[11px] font-extrabold text-brandRed uppercase">${locText}</span>
+                      <span class="px-2 py-0.5 rounded-xs text-[10px] font-extrabold uppercase ${isPub ? 'bg-green-100 text-green-800' : 'bg-slate-200 text-slate-600'}">
+                        ${isPub ? 'En ligne' : 'Masquée'}
+                      </span>
+                    </div>
+                    <h3 class="text-sm sm:text-base font-extrabold text-editorialDark mt-1">${res.title}</h3>
+                    <p class="text-xs text-editorialMuted">
+                      Prix : <strong class="text-editorialDark">${formatFCFA(res.price)}</strong> • Dates bloquées : <strong class="text-brandRed">${blockedCount}</strong>
+                    </p>
+                  </div>
+                </div>
+
+                <div class="flex flex-wrap items-center gap-2">
+                  <button type="button" data-action="qr" data-id="${res.id}" class="touch-target inline-flex items-center gap-1.5 px-3 py-2 rounded-xs bg-editorialDark hover:bg-slate-800 text-white text-xs font-extrabold uppercase tracking-wider cursor-pointer">
+                    <svg class="w-4 h-4 text-brandRed" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                      <path stroke-linecap="round" stroke-linejoin="round" d="M3 3h6v6H3V3zm12 0h6v6h-6V3zM3 15h6v6H3v-6zm12 0h2v2h-2v-2zm4 0h2v2h-2v-2zm-4 4h2v2h-2v-2zm4 0h2v2h-2v-2zm-2-2h2v2h-2v-2z" />
+                    </svg>
+                    <span>QR Code Client</span>
+                  </button>
+
+                  <button type="button" data-action="calendar" data-id="${res.id}" class="touch-target px-3 py-2 rounded-xs bg-brandRed-soft hover:bg-red-100 text-brandRed-text border border-brandRed/25 text-xs font-extrabold uppercase tracking-wider cursor-pointer">
+                    Calendrier (${blockedCount})
+                  </button>
+
+                  <button type="button" data-action="edit" data-id="${res.id}" class="touch-target px-3 py-2 rounded-xs bg-white hover:bg-editorialBg text-editorialDark border border-editorialLine text-xs font-bold cursor-pointer">
+                    Modifier
+                  </button>
+
+                  <button type="button" data-action="toggle-pub" data-id="${res.id}" class="touch-target px-3 py-2 rounded-xs bg-editorialBg hover:bg-slate-200 text-editorialDark border border-editorialLine text-xs font-bold cursor-pointer">
+                    ${isPub ? 'Masquer' : 'Publier'}
+                  </button>
+                </div>
+              </div>
+            `;
+          })
+          .join('');
+      }
+
+      function openGerantCalendarModal(res) {
+        state.gerant.calResId = res.id;
+        state.gerant.calViewYear = TODAY_DATE.getFullYear();
+        state.gerant.calViewMonth = TODAY_DATE.getMonth();
+        dom.mgrCalResSubtitle.textContent = `${res.title} • ${res.ville} (${res.quartier})`;
+        renderGerantCalendarGrid();
+        dom.mgrCalModal.classList.remove('hidden');
+      }
+
+      function renderGerantCalendarGrid() {
+        const res = RESIDENCES.find((r) => r.id === state.gerant.calResId);
+        if (!res) return;
+
+        const year = state.gerant.calViewYear;
+        const month = state.gerant.calViewMonth;
+        const monthDate = new Date(year, month, 1);
+        dom.mgrCalMonthLabel.textContent = monthDate.toLocaleDateString('fr-FR', { month: 'long', year: 'numeric' });
+
+        const firstWeekday = (monthDate.getDay() + 6) % 7;
+        const daysInMonth = new Date(year, month + 1, 0).getDate();
+
+        let html = '';
+        for (let i = 0; i < firstWeekday; i++) html += `<div></div>`;
+
+        for (let day = 1; day <= daysInMonth; day++) {
+          const iso = toLocalISO(new Date(year, month, day));
+          const isPast = iso < TODAY_ISO;
+          const isBlocked = Array.isArray(res.blockedDates) && res.blockedDates.includes(iso);
+
+          let cls = 'mgr-cal-day ';
+          if (isBlocked) cls += 'mgr-cal-blocked';
+          else if (isPast) cls += 'mgr-cal-past';
+          else cls += 'mgr-cal-free';
+
+          html += `
+            <button type="button" data-mgr-date="${iso}" class="${cls}">
+              <span>${day}</span>
+            </button>
+          `;
+        }
+        dom.mgrCalDaysGrid.innerHTML = html;
+      }
+
+      function openEditModal(res = null) {
+        if (res) {
+          dom.mgrEditModalTitle.textContent = `Modifier : ${res.title}`;
+          dom.editResId.value = String(res.id);
+          dom.editResTitle.value = res.title;
+          dom.editResCategory.value = res.category;
+          dom.editResVille.value = res.ville;
+          dom.editResCommune.value = res.commune;
+          dom.editResQuartier.value = res.quartier;
+          dom.editResPrice.value = String(res.price);
+          dom.editResLandmark.value = res.landmark;
+          dom.editResPhoto1.value = res.photos[0] || '';
+          dom.editResDesc.value = res.description;
+        } else {
+          dom.mgrEditModalTitle.textContent = 'Ajouter une nouvelle résidence';
+          dom.editResId.value = '';
+          dom.editResTitle.value = '';
+          dom.editResCategory.value = 'Studio';
+          dom.editResVille.value = 'Abidjan';
+          dom.editResCommune.value = 'Cocody';
+          dom.editResQuartier.value = '';
+          dom.editResPrice.value = '30000';
+          dom.editResLandmark.value = '';
+          dom.editResPhoto1.value = '';
+          dom.editResDesc.value = '';
+        }
+        dom.mgrEditModal.classList.remove('hidden');
+      }
+
+      // ===================================================================
+      // 11. ÉCOUTEURS D'ÉVÉNEMENTS
       // ===================================================================
       function bindEvents() {
-        dom.navLogoBtn.addEventListener('click', () => navigateToCatalogue());
+        dom.navLogoBtn.addEventListener('click', () => {
+          if (state.mode !== 'qr-locked') navigateToCatalogue();
+        });
         dom.navLinkCatalogue.addEventListener('click', () => navigateToCatalogue('section-catalogue-grid'));
         dom.navLinkHow.addEventListener('click', () => navigateToCatalogue('section-comment-reserver'));
         dom.navLinkInfos.addEventListener('click', () => navigateToCatalogue('section-infos-horaires'));
@@ -1993,7 +2596,6 @@
         dom.mobNavHow.addEventListener('click', () => navigateToCatalogue('section-comment-reserver'));
         dom.mobNavInfos.addEventListener('click', () => navigateToCatalogue('section-infos-horaires'));
 
-        // Boutons de défilement fluide interne
         document.querySelectorAll('[data-scroll-target]').forEach((btn) => {
           btn.addEventListener('click', () => {
             const targetId = btn.dataset.scrollTarget;
@@ -2002,59 +2604,7 @@
           });
         });
 
-        // Boutons QR Code
-        dom.openGlobalQrBtn.addEventListener('click', () => {
-          if (state.activeResidence) {
-            const res = state.activeResidence;
-            openQrModal(
-              getResidenceShareUrl(res.slug),
-              `${res.ville} • ${res.quartier}`,
-              `${res.title} (${formatFCFA(res.price)})`,
-              `qr-${res.slug}.png`
-            );
-          } else {
-            const baseUrl = window.location.href.split('#')[0];
-            openQrModal(
-              baseUrl,
-              'IVOIRE RÉSIDENCES • CÔTE D\'IVOIRE',
-              'Catalogue Complet (50 Résidences)',
-              'qr-ivoire-residences-catalogue.png'
-            );
-          }
-        });
-
-        dom.openQrCatalogueInfoBtn.addEventListener('click', () => {
-          const baseUrl = window.location.href.split('#')[0];
-          openQrModal(
-            baseUrl,
-            'IVOIRE RÉSIDENCES • CÔTE D\'IVOIRE',
-            'Catalogue Complet (50 Résidences)',
-            'qr-ivoire-residences-catalogue.png'
-          );
-        });
-
-        dom.detailOpenQrBtn.addEventListener('click', () => {
-          const res = state.activeResidence;
-          if (!res) return;
-          openQrModal(
-            getResidenceShareUrl(res.slug),
-            `${res.ville} • ${res.quartier}`,
-            `${res.title} (${formatFCFA(res.price)})`,
-            `qr-${res.slug}.png`
-          );
-        });
-
-        dom.closeQrModalBtn.addEventListener('click', closeQrModal);
-        dom.qrModalBackdrop.addEventListener('click', (e) => {
-          if (e.target === dom.qrModalBackdrop) closeQrModal();
-        });
-
-        dom.qrCopyUrlBtn.addEventListener('click', async () => {
-          const copied = await copyTextReliable(state.currentQrUrl);
-          showToast(copied ? 'Lien du QR Code copié !' : 'Lien : ' + state.currentQrUrl);
-        });
-
-        dom.qrDownloadBtn.addEventListener('click', downloadCurrentQrPng);
+        dom.openGerantPortalBtn.addEventListener('click', enterGerantMode);
 
         // Filtres catalogue
         dom.filterVille.addEventListener('change', (e) => {
@@ -2105,11 +2655,10 @@
           renderCatalogue();
         });
 
-        // Délégation clic sur toutes les cartes résidences (photo, titre, bouton Voir & Réserver)
         dom.residencesGrid.addEventListener('click', (e) => {
           const trigger = e.target.closest('[data-nav-slug]');
           if (trigger) {
-            navigateToResidence(trigger.dataset.navSlug);
+            navigateToResidence(trigger.dataset.navSlug, false);
           }
         });
 
@@ -2278,9 +2827,9 @@
           }
 
           const openBtn = e.target.closest('[data-open-slug]');
-          if (openBtn) {
+          if (openBtn && state.mode !== 'qr-locked') {
             closeRequestsDrawer();
-            navigateToResidence(openBtn.dataset.openSlug);
+            navigateToResidence(openBtn.dataset.openSlug, false);
           }
         });
 
@@ -2291,12 +2840,266 @@
           showToast('Toutes les demandes mémorisées ont été effacées');
         });
 
+        // Événements Gérant
+        dom.gerantLoginForm.addEventListener('submit', (e) => {
+          e.preventDefault();
+          if (dom.gerantPinInput.value.trim() === getStoredPin()) {
+            sessionStorage.setItem('ivoire_gerant_auth', '1');
+            dom.gerantLoginError.classList.add('hidden');
+            dom.gerantLoginScreen.classList.add('hidden');
+            dom.gerantDashboard.classList.remove('hidden');
+            renderGerantDashboard();
+          } else {
+            dom.gerantLoginError.classList.remove('hidden');
+          }
+        });
+
+        dom.gerantBackToClientBtn.addEventListener('click', () => {
+          state.mode = 'catalogue';
+          if (window.location.hash) {
+            history.pushState(null, '', window.location.pathname + window.location.search);
+          }
+          dom.gerantShell.classList.add('hidden');
+          dom.clientShell.classList.remove('hidden');
+          renderCatalogue();
+        });
+
+        dom.gerantViewClientBtn.addEventListener('click', () => {
+          state.mode = 'catalogue';
+          if (window.location.hash) {
+            history.pushState(null, '', window.location.pathname + window.location.search);
+          }
+          dom.gerantShell.classList.add('hidden');
+          dom.clientShell.classList.remove('hidden');
+          dom.viewDetail.classList.add('hidden');
+          dom.viewCatalogue.classList.remove('hidden');
+          renderCatalogue();
+        });
+
+        dom.gerantLogoutBtn.addEventListener('click', () => {
+          sessionStorage.removeItem('ivoire_gerant_auth');
+          dom.gerantPinInput.value = '';
+          dom.gerantDashboard.classList.add('hidden');
+          dom.gerantLoginScreen.classList.remove('hidden');
+        });
+
+        dom.gerantChangePinBtn.addEventListener('click', () => {
+          const newPin = prompt('Entrez le nouveau code PIN Gérant (4 à 8 chiffres) :');
+          if (newPin && /^[0-9]{4,8}$/.test(newPin.trim())) {
+            localStorage.setItem(STORAGE_KEY_PIN, newPin.trim());
+            showToast('Nouveau code PIN Gérant enregistré !');
+          } else if (newPin !== null) {
+            alert('Le PIN doit contenir entre 4 et 8 chiffres.');
+          }
+        });
+
+        dom.gerantExportJsonBtn.addEventListener('click', () => {
+          const blob = new Blob([JSON.stringify(RESIDENCES, null, 2)], { type: 'application/json' });
+          const url = URL.createObjectURL(blob);
+          const a = document.createElement('a');
+          a.href = url;
+          a.download = `ivoire-residences-sauvegarde-${TODAY_ISO}.json`;
+          document.body.appendChild(a);
+          a.click();
+          document.body.removeChild(a);
+          URL.revokeObjectURL(url);
+          showToast('Sauvegarde JSON téléchargée !');
+        });
+
+        dom.gerantResetCatalogBtn.addEventListener('click', () => {
+          if (confirm('Restaurer les 50 résidences par défaut ? Les modifications locales seront remplacées.')) {
+            RESIDENCES = buildDefaultResidences();
+            saveResidencesStore(RESIDENCES);
+            renderGerantDashboard();
+            renderCatalogue();
+            showToast('Catalogue des 50 résidences restauré !');
+          }
+        });
+
+        dom.mgrFilterVille.addEventListener('change', renderGerantDashboard);
+        dom.mgrFilterCat.addEventListener('change', renderGerantDashboard);
+        dom.mgrFilterSearch.addEventListener('input', renderGerantDashboard);
+
+        dom.mgrResidencesList.addEventListener('click', (e) => {
+          const btn = e.target.closest('[data-action]');
+          if (!btn) return;
+          const id = Number(btn.dataset.id);
+          const res = RESIDENCES.find((r) => r.id === id);
+          if (!res) return;
+
+          const action = btn.dataset.action;
+          if (action === 'qr') {
+            openGerantQrModal(res);
+          } else if (action === 'calendar') {
+            openGerantCalendarModal(res);
+          } else if (action === 'edit') {
+            openEditModal(res);
+          } else if (action === 'toggle-pub') {
+            res.published = res.published === false ? true : false;
+            saveResidencesStore(RESIDENCES);
+            renderGerantDashboard();
+            renderCatalogue();
+            showToast(res.published ? 'Résidence publiée sur le catalogue' : 'Résidence masquée du catalogue');
+          }
+        });
+
+        // Modale QR Gérant
+        dom.mgrCloseQrBtn.addEventListener('click', () => dom.mgrQrModal.classList.add('hidden'));
+        dom.mgrQrModal.addEventListener('click', (e) => {
+          if (e.target === dom.mgrQrModal) dom.mgrQrModal.classList.add('hidden');
+        });
+        dom.mgrCopyQrLinkBtn.addEventListener('click', async () => {
+          const ok = await copyTextReliable(state.gerant.currentQrUrl);
+          showToast(ok ? 'Lien QR verrouillé copié !' : state.gerant.currentQrUrl);
+        });
+        dom.mgrDownloadQrBtn.addEventListener('click', () => {
+          const canvas = dom.gerantQrContainer.querySelector('canvas');
+          const img = dom.gerantQrContainer.querySelector('img');
+          const dataUrl = canvas ? canvas.toDataURL('image/png') : (img ? img.src : '');
+          if (!dataUrl) return;
+          const a = document.createElement('a');
+          a.href = dataUrl;
+          a.download = state.gerant.currentQrFilename;
+          document.body.appendChild(a);
+          a.click();
+          document.body.removeChild(a);
+          showToast('QR Code PNG téléchargé !');
+        });
+
+        // Modale Calendrier Gérant
+        dom.mgrCalPrevBtn.addEventListener('click', () => {
+          if (state.gerant.calViewMonth === 0) {
+            state.gerant.calViewMonth = 11;
+            state.gerant.calViewYear -= 1;
+          } else {
+            state.gerant.calViewMonth -= 1;
+          }
+          renderGerantCalendarGrid();
+        });
+        dom.mgrCalNextBtn.addEventListener('click', () => {
+          if (state.gerant.calViewMonth === 11) {
+            state.gerant.calViewMonth = 0;
+            state.gerant.calViewYear += 1;
+          } else {
+            state.gerant.calViewMonth += 1;
+          }
+          renderGerantCalendarGrid();
+        });
+        dom.mgrCalDaysGrid.addEventListener('click', (e) => {
+          const btn = e.target.closest('[data-mgr-date]');
+          if (!btn) return;
+          const iso = btn.dataset.mgrDate;
+          const res = RESIDENCES.find((r) => r.id === state.gerant.calResId);
+          if (!res) return;
+
+          if (!Array.isArray(res.blockedDates)) res.blockedDates = [];
+          const idx = res.blockedDates.indexOf(iso);
+          if (idx >= 0) {
+            res.blockedDates.splice(idx, 1);
+          } else {
+            res.blockedDates.push(iso);
+            res.blockedDates.sort();
+          }
+          saveResidencesStore(RESIDENCES);
+          renderGerantCalendarGrid();
+          renderGerantDashboard();
+          if (state.activeResidence && state.activeResidence.id === res.id) {
+            syncBookingUI();
+          }
+        });
+        dom.mgrClearAllDatesBtn.addEventListener('click', () => {
+          const res = RESIDENCES.find((r) => r.id === state.gerant.calResId);
+          if (!res) return;
+          res.blockedDates = [];
+          saveResidencesStore(RESIDENCES);
+          renderGerantCalendarGrid();
+          renderGerantDashboard();
+          if (state.activeResidence && state.activeResidence.id === res.id) {
+            syncBookingUI();
+          }
+          showToast('Toutes les dates de cette résidence sont libérées');
+        });
+        dom.mgrCloseCalBtn.addEventListener('click', () => dom.mgrCalModal.classList.add('hidden'));
+        dom.mgrDoneCalBtn.addEventListener('click', () => {
+          dom.mgrCalModal.classList.add('hidden');
+          showToast('Disponibilités mises à jour');
+        });
+
+        // Modale Édition / Ajout Gérant
+        dom.gerantNewResBtn.addEventListener('click', () => openEditModal(null));
+        dom.mgrCloseEditBtn.addEventListener('click', () => dom.mgrEditModal.classList.add('hidden'));
+        dom.mgrCancelEditBtn.addEventListener('click', () => dom.mgrEditModal.classList.add('hidden'));
+
+        dom.mgrEditForm.addEventListener('submit', (e) => {
+          e.preventDefault();
+          const existingId = Number(dom.editResId.value);
+          const title = dom.editResTitle.value.trim();
+          const category = dom.editResCategory.value;
+          const ville = dom.editResVille.value;
+          const commune = ville === 'Yamoussoukro' ? 'Yamoussoukro' : dom.editResCommune.value.trim();
+          const quartier = dom.editResQuartier.value.trim();
+          const price = Number(dom.editResPrice.value);
+          const landmark = dom.editResLandmark.value.trim();
+          const customPhoto = dom.editResPhoto1.value.trim();
+          const description = dom.editResDesc.value.trim();
+
+          if (existingId) {
+            const res = RESIDENCES.find((r) => r.id === existingId);
+            if (res) {
+              res.title = title;
+              res.category = category;
+              res.ville = ville;
+              res.commune = commune;
+              res.quartier = quartier;
+              res.price = price;
+              res.capacityText = CATEGORY_META[category].chambres;
+              res.maxGuests = CATEGORY_META[category].personnes;
+              res.landmark = landmark;
+              res.description = description;
+              if (customPhoto) res.photos[0] = customPhoto;
+            }
+            showToast('Résidence mise à jour !');
+          } else {
+            const newId = RESIDENCES.reduce((max, r) => Math.max(max, r.id), 0) + 1;
+            const slug = `${slugify(title)}-${slugify(quartier)}-${newId}`;
+            const defaultPhotos = [...PHOTO_BANK[category]];
+            if (customPhoto) defaultPhotos[0] = customPhoto;
+
+            RESIDENCES.unshift({
+              id: newId,
+              slug,
+              title,
+              category,
+              ville,
+              commune,
+              quartier,
+              price,
+              capacityText: CATEGORY_META[category].chambres,
+              maxGuests: CATEGORY_META[category].personnes,
+              description,
+              amenities: [...CATEGORY_META[category].amenities],
+              photos: defaultPhotos,
+              youtubeId: null,
+              landmark,
+              mapsUrl: `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(quartier + ' ' + ville)}`,
+              blockedDates: [],
+              published: true
+            });
+            showToast('Nouvelle résidence ajoutée !');
+          }
+
+          saveResidencesStore(RESIDENCES);
+          dom.mgrEditModal.classList.add('hidden');
+          renderGerantDashboard();
+          renderCatalogue();
+        });
+
         window.addEventListener('hashchange', handleHashChange);
         window.addEventListener('popstate', handleHashChange);
       }
 
       // ===================================================================
-      // 11. INITIALISATION AU CHARGEMENT
+      // 12. INITIALISATION AU CHARGEMENT
       // ===================================================================
       function init() {
         updateCascadeDropdowns();

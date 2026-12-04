@@ -41,7 +41,7 @@
     };
   </script>
 
-  <!-- Bibliothèque QRCode.js utilisée EXCLUSIVEMENT dans l'espace Gérant (jamais en mode client) -->
+  <!-- Bibliothèque QRCode.js pour la génération du QR Code général vers la page d'accueil -->
   <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
 
   <style>
@@ -188,7 +188,7 @@
     <header id="client-header" class="sticky top-0 z-40 bg-white/95 backdrop-blur-xs border-b border-editorialLine">
       <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
         <div class="flex items-center justify-between h-16 gap-3">
-          <!-- Logo / Retour catalogue -->
+          <!-- Logo / Retour page d'accueil -->
           <button id="nav-logo-btn" type="button" class="touch-target flex items-center gap-2.5 text-left focus:outline-none group cursor-pointer">
             <span class="px-2.5 py-1 rounded-xs bg-brandRed text-white font-extrabold text-xs tracking-wider uppercase shadow-2xs group-hover:bg-brandRed-hover transition">
               IVOIRE RÉSIDENCES
@@ -211,7 +211,7 @@
             </button>
           </nav>
 
-          <!-- Actions droite : Mes demandes + WhatsApp Direct (AUCUN QR code en mode client) -->
+          <!-- Actions droite : Mes demandes + WhatsApp Direct -->
           <div class="flex items-center gap-2">
             <button id="open-requests-drawer-btn" type="button" class="touch-target relative inline-flex items-center gap-1.5 px-3 py-2 rounded-xs bg-editorialBg hover:bg-slate-200/80 text-editorialDark text-xs font-bold border border-editorialLine transition cursor-pointer">
               <svg class="w-4 h-4 text-brandRed shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
@@ -246,7 +246,7 @@
     </header>
 
     <!-- ===================================================================== -->
-    <!-- VUE A : CATALOGUE STYLE ÉDITORIAL                                     -->
+    <!-- VUE A : CATALOGUE / PAGE D'ACCUEIL ÉDITORIAL                         -->
     <!-- ===================================================================== -->
     <main id="view-catalogue" class="block">
       <section class="bg-white border-b border-editorialLine">
@@ -543,24 +543,23 @@
     </main>
 
     <!-- ===================================================================== -->
-    <!-- VUE B : FICHE DÉTAILLÉE (PARTAGEABLE OU VERROUILLÉE PAR QR CODE)    -->
+    <!-- VUE B : FICHE PRODUIT / RÉSIDENCE DÉTAILLÉE                           -->
     <!-- ===================================================================== -->
     <section id="view-detail" class="hidden max-w-6xl mx-auto px-4 sm:px-8 py-6 sm:py-8">
-      <!-- Bannière d'information lorsque l'accès provient d'un QR code verrouillé -->
-      <div id="qr-locked-banner" class="hidden mb-4 bg-white border-l-4 border-brandRed border-y border-r border-editorialLine p-4 rounded-xs flex flex-wrap items-center justify-between gap-3">
-        <div>
-          <span class="text-[10px] font-extrabold uppercase tracking-wider text-brandRed block">Accès direct Résidence</span>
-          <p class="text-xs sm:text-sm font-bold text-editorialDark">
-            Vous consultez cette résidence dédiée. Simulez vos dates et confirmez directement sur WhatsApp.
-          </p>
-        </div>
-      </div>
-
-      <!-- Barre supérieure fiche détaillée (masquée en mode QR verrouillé pour empêcher le retour au catalogue) -->
+      <!-- Barre supérieure fiche produit avec bouton direct vers la Page d'accueil -->
       <div id="detail-topbar" class="flex flex-wrap items-center justify-between gap-3 mb-6">
-        <button id="back-to-catalogue-btn" type="button" class="touch-target inline-flex items-center gap-2 px-4 py-2.5 rounded-xs bg-white hover:bg-slate-50 text-editorialDark border border-editorialLine font-bold text-xs uppercase tracking-wider transition cursor-pointer">
-          <span>← Retour au catalogue</span>
-        </button>
+        <div class="flex flex-wrap items-center gap-2">
+          <button id="detail-home-btn" type="button" class="touch-target inline-flex items-center gap-2 px-4 py-2.5 rounded-xs bg-editorialDark hover:bg-slate-800 text-white font-extrabold text-xs uppercase tracking-wider transition cursor-pointer">
+            <svg class="w-4 h-4 text-brandRed" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6" />
+            </svg>
+            <span>Page d'accueil</span>
+          </button>
+
+          <button id="back-to-catalogue-btn" type="button" class="touch-target inline-flex items-center gap-2 px-4 py-2.5 rounded-xs bg-white hover:bg-slate-50 text-editorialDark border border-editorialLine font-bold text-xs uppercase tracking-wider transition cursor-pointer">
+            <span>← Retour au catalogue</span>
+          </button>
+        </div>
 
         <div class="flex flex-wrap items-center gap-2">
           <button id="copy-residence-link-btn" type="button" class="touch-target inline-flex items-center gap-2 px-4 py-2.5 rounded-xs bg-brandRed-soft hover:bg-red-100 text-brandRed-text border border-brandRed/25 font-bold text-xs uppercase tracking-wider transition cursor-pointer">
@@ -771,7 +770,7 @@
       </div>
     </section>
 
-    <!-- PIED DE PAGE ÉDITORIAL (avec accès discret Gérant en bas uniquement) -->
+    <!-- PIED DE PAGE ÉDITORIAL -->
     <footer class="bg-white border-t border-editorialLine py-8 px-4 sm:px-8 mt-10">
       <div class="max-w-6xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-editorialMuted">
         <div class="flex items-center gap-2">
@@ -817,7 +816,7 @@
   </aside>
 
   <!-- ===================================================================== -->
-  <!-- ESPACE GÉRANT INTÉGRÉ (CONNEXION PIN + DASHBOARD + QR CODES)         -->
+  <!-- ESPACE GÉRANT INTÉGRÉ (CONNEXION PIN + DASHBOARD + QR CODE GÉNÉRAL)  -->
   <!-- ===================================================================== -->
   <div id="gerant-shell" class="hidden min-h-screen flex flex-col">
     <!-- Écran de connexion PIN Gérant -->
@@ -831,7 +830,7 @@
             Espace Administration
           </h1>
           <p class="text-xs sm:text-sm text-editorialMuted">
-            Connectez-vous pour gérer les disponibilités, modifier vos résidences et générer les QR Codes clients.
+            Connectez-vous pour gérer les disponibilités, modifier vos résidences et générer le QR Code général d'accueil.
           </p>
         </div>
 
@@ -865,7 +864,7 @@
 
         <div class="pt-3 border-t border-editorialLine text-center">
           <button id="gerant-back-to-client-btn" type="button" class="text-xs font-bold text-editorialMuted hover:text-editorialDark transition cursor-pointer">
-            ← Retourner sur le catalogue client
+            ← Retourner sur la page d'accueil
           </button>
         </div>
       </div>
@@ -886,7 +885,14 @@
 
           <div class="flex items-center gap-2">
             <button id="gerant-view-client-btn" type="button" class="touch-target inline-flex items-center gap-1.5 px-3 py-2 rounded-xs bg-white/10 hover:bg-white/20 text-white text-xs font-bold transition cursor-pointer">
-              <span>Voir catalogue client</span>
+              <span>Page d'accueil</span>
+            </button>
+
+            <button id="gerant-general-qr-btn" type="button" class="touch-target inline-flex items-center gap-1.5 px-3 py-2 rounded-xs bg-white/10 hover:bg-white/20 text-white text-xs font-extrabold uppercase tracking-wider transition cursor-pointer">
+              <svg class="w-4 h-4 text-brandRed" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M3 3h6v6H3V3zm12 0h6v6h-6V3zM3 15h6v6H3v-6zm12 0h2v2h-2v-2zm4 0h2v2h-2v-2zm-4 4h2v2h-2v-2zm4 0h2v2h-2v-2zm-2-2h2v2h-2v-2z" />
+              </svg>
+              <span>QR Code Accueil</span>
             </button>
 
             <button id="gerant-new-res-btn" type="button" class="touch-target inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xs bg-brandRed hover:bg-brandRed-hover text-white text-xs font-extrabold uppercase tracking-wider transition cursor-pointer">
@@ -970,7 +976,7 @@
         <div class="bg-white rounded-xs border border-editorialLine shadow-2xs overflow-hidden">
           <div class="px-5 py-4 border-b border-editorialLine flex flex-wrap items-center justify-between gap-2">
             <h2 class="text-sm font-extrabold uppercase tracking-wider text-editorialDark">
-              Gestion du parc & Génération des QR Codes Clients
+              Gestion du parc & QR Code Général d'Accueil
             </h2>
             <span id="mgr-count-label" class="text-xs font-bold text-editorialMuted">50 résidences</span>
           </div>
@@ -982,14 +988,14 @@
   </div>
 
   <!-- ===================================================================== -->
-  <!-- MODALE GÉRANT 1 : GÉNÉRATEUR DE QR CODE VERROUILLÉ POUR LE CLIENT   -->
+  <!-- MODALE GÉRANT 1 : QR CODE GÉNÉRAL VERS LA PAGE D'ACCUEIL             -->
   <!-- ===================================================================== -->
   <div id="mgr-qr-modal" class="hidden fixed inset-0 z-50 bg-slate-900/65 backdrop-blur-xs flex items-center justify-center p-4">
     <div class="bg-white rounded-xs border border-editorialLine max-w-md w-full shadow-2xl overflow-hidden">
       <div class="p-4 bg-editorialDark text-white flex items-center justify-between">
         <div class="flex items-center gap-2">
           <span class="w-2.5 h-2.5 rounded-full bg-brandRed"></span>
-          <h3 class="text-xs sm:text-sm font-extrabold uppercase tracking-wider">QR Code Client Verrouillé</h3>
+          <h3 class="text-xs sm:text-sm font-extrabold uppercase tracking-wider">QR Code Général — Page d'Accueil</h3>
         </div>
         <button id="mgr-close-qr-btn" type="button" class="touch-target w-9 h-9 rounded-xs bg-white/10 hover:bg-white/20 flex items-center justify-center text-white cursor-pointer">
           ✕
@@ -999,11 +1005,11 @@
       <div class="p-6 text-center space-y-4">
         <div>
           <span id="mgr-qr-badge" class="inline-block px-2.5 py-0.5 rounded-xs bg-brandRed-soft text-brandRed-text text-[11px] font-extrabold uppercase tracking-wider">
-            RÉSIDENCE
+            ACCUEIL & CATALOGUE GÉNÉRAL • SANS ACCÈS GÉRANT
           </span>
-          <h4 id="mgr-qr-title" class="text-lg font-extrabold text-editorialDark mt-1"></h4>
+          <h4 id="mgr-qr-title" class="text-lg font-extrabold text-editorialDark mt-1">IVOIRE RÉSIDENCES — Page d'Accueil</h4>
           <p class="text-xs text-editorialMuted mt-1">
-            Lorsque le client scanne ce QR Code, il accède <strong>uniquement</strong> à cette résidence (galerie, calendrier, simulation et réservation WhatsApp), sans accès au catalogue global ni à l'espace gérant.
+            Ce QR Code général ramène le client directement sur la <strong>page d'accueil</strong> du site, sans accès à l'espace gérant.
           </p>
         </div>
 
@@ -1520,8 +1526,7 @@
       let RESIDENCES = loadResidencesStore();
 
       const state = {
-        mode: 'catalogue', // 'catalogue' | 'detail' | 'qr-locked' | 'gerant'
-        lockedSlug: null,
+        mode: 'catalogue', // 'catalogue' | 'detail' | 'gerant'
         filters: {
           ville: '',
           commune: '',
@@ -1545,7 +1550,7 @@
           calViewYear: TODAY_DATE.getFullYear(),
           calViewMonth: TODAY_DATE.getMonth(),
           currentQrUrl: '',
-          currentQrFilename: 'qr-client-residence.png'
+          currentQrFilename: 'qr-accueil-ivoire-residences.png'
         }
       };
 
@@ -1571,7 +1576,6 @@
 
         viewCatalogue: document.getElementById('view-catalogue'),
         viewDetail: document.getElementById('view-detail'),
-        qrLockedBanner: document.getElementById('qr-locked-banner'),
         detailTopbar: document.getElementById('detail-topbar'),
 
         filterVille: document.getElementById('filter-ville'),
@@ -1590,6 +1594,7 @@
         loadMoreBtn: document.getElementById('load-more-btn'),
         loadMoreRemaining: document.getElementById('load-more-remaining'),
 
+        detailHomeBtn: document.getElementById('detail-home-btn'),
         backToCatalogueBtn: document.getElementById('back-to-catalogue-btn'),
         copyResidenceLinkBtn: document.getElementById('copy-residence-link-btn'),
         detailMainPhoto: document.getElementById('detail-main-photo'),
@@ -1640,6 +1645,7 @@
         gerantDashboard: document.getElementById('gerant-dashboard'),
         gerantViewClientBtn: document.getElementById('gerant-view-client-btn'),
         gerantLogoutBtn: document.getElementById('gerant-logout-btn'),
+        gerantGeneralQrBtn: document.getElementById('gerant-general-qr-btn'),
         gerantNewResBtn: document.getElementById('gerant-new-res-btn'),
         gerantChangePinBtn: document.getElementById('gerant-change-pin-btn'),
         gerantExportJsonBtn: document.getElementById('gerant-export-json-btn'),
@@ -1759,7 +1765,6 @@
         dom.requestsDrawerList.innerHTML = state.savedRequests
           .map((item) => {
             const waUrl = `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(item.waMessage)}`;
-            const showSheetBtn = state.mode !== 'qr-locked';
             return `
               <div class="bg-white rounded-xs border border-editorialLine p-3.5 shadow-2xs space-y-2.5">
                 <div class="flex items-start justify-between gap-2">
@@ -1792,14 +1797,10 @@
                   </div>
                 </div>
 
-                <div class="${showSheetBtn ? 'grid grid-cols-2 gap-2' : ''}">
-                  ${
-                    showSheetBtn
-                      ? `<button type="button" data-open-slug="${item.slug}" class="touch-target px-3 py-2 rounded-xs border border-editorialLine bg-editorialBg/70 hover:bg-slate-200/70 text-editorialDark text-xs font-bold transition cursor-pointer">
-                          Voir la fiche
-                        </button>`
-                      : ''
-                  }
+                <div class="grid grid-cols-2 gap-2">
+                  <button type="button" data-open-slug="${item.slug}" class="touch-target px-3 py-2 rounded-xs border border-editorialLine bg-editorialBg/70 hover:bg-slate-200/70 text-editorialDark text-xs font-bold transition cursor-pointer">
+                    Voir la fiche
+                  </button>
                   <a href="${waUrl}" target="_blank" rel="noopener noreferrer" class="touch-target px-3 py-2 rounded-xs bg-wa hover:bg-wa-hover text-white text-xs font-bold flex items-center justify-center gap-1 transition">
                     <span>WhatsApp</span>
                   </a>
@@ -2008,7 +2009,7 @@
       }
 
       // ===================================================================
-      // 8. VUE B : FICHE DÉTAILLÉE, GALERIE, VIDÉO & CALENDRIER INTERACTIF
+      // 8. VUE B : FICHE PRODUIT, GALERIE, VIDÉO & CALENDRIER INTERACTIF
       // ===================================================================
       function isDateBlocked(res, isoStr) {
         if (Array.isArray(res.blockedDates) && res.blockedDates.includes(isoStr)) {
@@ -2174,8 +2175,7 @@
 
       function getResidenceShareUrl(slug) {
         const baseUrl = window.location.href.split('#')[0];
-        const prefix = state.mode === 'qr-locked' ? '#qr/' : '#residence/';
-        return `${baseUrl}${prefix}${slug}`;
+        return `${baseUrl}#residence/${slug}`;
       }
 
       function buildWhatsAppMessage(res, guestName, checkinISO, checkoutISO, nights, totalPrice) {
@@ -2230,29 +2230,8 @@
       }
 
       // ===================================================================
-      // 9. ROUTAGE UNIFIÉ : CATALOGUE / FICHE / QR VERROUILLÉ / GÉRANT
+      // 9. ROUTAGE UNIFIÉ : PAGE D'ACCUEIL / FICHE PRODUIT / GÉRANT
       // ===================================================================
-      function applyQrLockChrome(locked) {
-        if (locked) {
-          dom.qrLockedBanner.classList.remove('hidden');
-          dom.detailTopbar.classList.add('hidden');
-          dom.clientDesktopNav.classList.add('hidden');
-          dom.clientMobileNav.classList.add('hidden');
-          dom.navLogoBtn.disabled = true;
-          dom.navLogoBtn.classList.remove('cursor-pointer');
-          dom.openGerantPortalBtn.classList.add('hidden');
-        } else {
-          dom.qrLockedBanner.classList.add('hidden');
-          dom.detailTopbar.classList.remove('hidden');
-          dom.clientDesktopNav.classList.remove('hidden');
-          dom.clientMobileNav.classList.remove('hidden');
-          dom.navLogoBtn.disabled = false;
-          dom.navLogoBtn.classList.add('cursor-pointer');
-          dom.openGerantPortalBtn.classList.remove('hidden');
-        }
-        renderSavedRequestsDrawer();
-      }
-
       function enterGerantMode() {
         closeRequestsDrawer();
         state.mode = 'gerant';
@@ -2274,10 +2253,7 @@
       }
 
       function navigateToCatalogue(scrollToTargetId = null) {
-        if (state.mode === 'qr-locked') return;
         state.mode = 'catalogue';
-        state.lockedSlug = null;
-        applyQrLockChrome(false);
 
         if (window.location.hash) {
           history.pushState(null, '', window.location.pathname + window.location.search);
@@ -2300,18 +2276,16 @@
         window.scrollTo({ top: 0, behavior: 'smooth' });
       }
 
-      function navigateToResidence(slug, lockedByQr = false) {
+      function navigateToResidence(slug) {
         const res = RESIDENCES.find((r) => r.slug === slug);
         if (!res) {
-          if (!lockedByQr) navigateToCatalogue();
+          navigateToCatalogue();
           return;
         }
 
-        state.mode = lockedByQr ? 'qr-locked' : 'detail';
-        state.lockedSlug = lockedByQr ? res.slug : null;
-        applyQrLockChrome(lockedByQr);
+        state.mode = 'detail';
 
-        const targetHash = lockedByQr ? `#qr/${res.slug}` : `#residence/${res.slug}`;
+        const targetHash = `#residence/${res.slug}`;
         if (window.location.hash !== targetHash) {
           history.pushState(null, '', targetHash);
         }
@@ -2342,30 +2316,11 @@
           return;
         }
 
-        if (hash.startsWith('#qr/')) {
-          const slug = decodeURIComponent(hash.replace('#qr/', ''));
-          const res = RESIDENCES.find((r) => r.slug === slug);
-          if (res) {
-            state.mode = 'qr-locked';
-            state.lockedSlug = res.slug;
-            applyQrLockChrome(true);
-            dom.gerantShell.classList.add('hidden');
-            dom.clientShell.classList.remove('hidden');
-            dom.viewCatalogue.classList.add('hidden');
-            dom.viewDetail.classList.remove('hidden');
-            renderDetailView(res);
-            window.scrollTo({ top: 0, behavior: 'instant' });
-            return;
-          }
-        }
-
-        if (hash.startsWith('#residence/')) {
-          const slug = decodeURIComponent(hash.replace('#residence/', ''));
+        if (hash.startsWith('#residence/') || hash.startsWith('#qr/')) {
+          const slug = decodeURIComponent(hash.replace(/^#(residence|qr)\//, ''));
           const res = RESIDENCES.find((r) => r.slug === slug);
           if (res) {
             state.mode = 'detail';
-            state.lockedSlug = null;
-            applyQrLockChrome(false);
             dom.gerantShell.classList.add('hidden');
             dom.clientShell.classList.remove('hidden');
             dom.viewCatalogue.classList.add('hidden');
@@ -2377,8 +2332,6 @@
         }
 
         state.mode = 'catalogue';
-        state.lockedSlug = null;
-        applyQrLockChrome(false);
         dom.gerantShell.classList.add('hidden');
         dom.clientShell.classList.remove('hidden');
         dom.viewDetail.classList.add('hidden');
@@ -2388,25 +2341,27 @@
       }
 
       // ===================================================================
-      // 10. ESPACE GÉRANT : AUTH, DASHBOARD, CALENDRIER & QR CODES CLIENTS
+      // 10. ESPACE GÉRANT : AUTH, DASHBOARD, CALENDRIER & QR CODE GÉNÉRAL
       // ===================================================================
       function getStoredPin() {
         return localStorage.getItem(STORAGE_KEY_PIN) || DEFAULT_GERANT_PIN;
       }
 
-      // Génère un lien QR pointant vers CE même fichier index.html en mode verrouillé (#qr/<slug>)
-      function buildLockedClientQrUrl(slug) {
+      // Génère le QR Code général pointant uniquement vers la page d'accueil du site (sans accès gérant)
+      function buildGeneralHomeQrUrl() {
         const cleanBase = window.location.href.split('#')[0].split('?')[0];
-        return `${cleanBase}#qr/${slug}`;
+        return cleanBase;
       }
 
-      function openGerantQrModal(res) {
-        const targetUrl = buildLockedClientQrUrl(res.slug);
+      function openGerantQrModal(res = null) {
+        const targetUrl = buildGeneralHomeQrUrl();
         state.gerant.currentQrUrl = targetUrl;
-        state.gerant.currentQrFilename = `qr-client-${res.slug}.png`;
+        state.gerant.currentQrFilename = 'qr-accueil-ivoire-residences.png';
 
-        dom.mgrQrBadge.textContent = res.ville === res.commune ? `${res.ville} • ${res.quartier}` : `${res.ville} • ${res.commune} • ${res.quartier}`;
-        dom.mgrQrTitle.textContent = `${res.title} (${formatFCFA(res.price)})`;
+        dom.mgrQrBadge.textContent = 'ACCUEIL & CATALOGUE GÉNÉRAL • SANS ACCÈS GÉRANT';
+        dom.mgrQrTitle.textContent = res
+          ? `Page d'accueil (${res.ville} • ${res.quartier})`
+          : 'IVOIRE RÉSIDENCES — Page d\'Accueil';
         dom.mgrQrUrl.textContent = targetUrl;
         dom.gerantQrContainer.innerHTML = '';
 
@@ -2422,7 +2377,7 @@
         } else {
           const img = document.createElement('img');
           img.src = `https://api.qrserver.com/v1/create-qr-code/?size=194x194&data=${encodeURIComponent(targetUrl)}`;
-          img.alt = 'QR Code client verrouillé';
+          img.alt = 'QR Code général page d accueil';
           img.width = 194;
           img.height = 194;
           dom.gerantQrContainer.appendChild(img);
@@ -2489,7 +2444,7 @@
                     <svg class="w-4 h-4 text-brandRed" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                       <path stroke-linecap="round" stroke-linejoin="round" d="M3 3h6v6H3V3zm12 0h6v6h-6V3zM3 15h6v6H3v-6zm12 0h2v2h-2v-2zm4 0h2v2h-2v-2zm-4 4h2v2h-2v-2zm4 0h2v2h-2v-2zm-2-2h2v2h-2v-2z" />
                     </svg>
-                    <span>QR Code Client</span>
+                    <span>QR Code Accueil</span>
                   </button>
 
                   <button type="button" data-action="calendar" data-id="${res.id}" class="touch-target px-3 py-2 rounded-xs bg-brandRed-soft hover:bg-red-100 text-brandRed-text border border-brandRed/25 text-xs font-extrabold uppercase tracking-wider cursor-pointer">
@@ -2586,9 +2541,7 @@
       // 11. ÉCOUTEURS D'ÉVÉNEMENTS
       // ===================================================================
       function bindEvents() {
-        dom.navLogoBtn.addEventListener('click', () => {
-          if (state.mode !== 'qr-locked') navigateToCatalogue();
-        });
+        dom.navLogoBtn.addEventListener('click', () => navigateToCatalogue());
         dom.navLinkCatalogue.addEventListener('click', () => navigateToCatalogue('section-catalogue-grid'));
         dom.navLinkHow.addEventListener('click', () => navigateToCatalogue('section-comment-reserver'));
         dom.navLinkInfos.addEventListener('click', () => navigateToCatalogue('section-infos-horaires'));
@@ -2658,11 +2611,12 @@
         dom.residencesGrid.addEventListener('click', (e) => {
           const trigger = e.target.closest('[data-nav-slug]');
           if (trigger) {
-            navigateToResidence(trigger.dataset.navSlug, false);
+            navigateToResidence(trigger.dataset.navSlug);
           }
         });
 
-        dom.backToCatalogueBtn.addEventListener('click', () => navigateToCatalogue());
+        dom.detailHomeBtn.addEventListener('click', () => navigateToCatalogue());
+        dom.backToCatalogueBtn.addEventListener('click', () => navigateToCatalogue('section-catalogue-grid'));
 
         dom.copyResidenceLinkBtn.addEventListener('click', async () => {
           const url = state.activeResidence ? getResidenceShareUrl(state.activeResidence.slug) : window.location.href;
@@ -2827,9 +2781,9 @@
           }
 
           const openBtn = e.target.closest('[data-open-slug]');
-          if (openBtn && state.mode !== 'qr-locked') {
+          if (openBtn) {
             closeRequestsDrawer();
-            navigateToResidence(openBtn.dataset.openSlug, false);
+            navigateToResidence(openBtn.dataset.openSlug);
           }
         });
 
@@ -2841,6 +2795,8 @@
         });
 
         // Événements Gérant
+        dom.gerantGeneralQrBtn.addEventListener('click', () => openGerantQrModal(null));
+
         dom.gerantLoginForm.addEventListener('submit', (e) => {
           e.preventDefault();
           if (dom.gerantPinInput.value.trim() === getStoredPin()) {
@@ -2854,27 +2810,8 @@
           }
         });
 
-        dom.gerantBackToClientBtn.addEventListener('click', () => {
-          state.mode = 'catalogue';
-          if (window.location.hash) {
-            history.pushState(null, '', window.location.pathname + window.location.search);
-          }
-          dom.gerantShell.classList.add('hidden');
-          dom.clientShell.classList.remove('hidden');
-          renderCatalogue();
-        });
-
-        dom.gerantViewClientBtn.addEventListener('click', () => {
-          state.mode = 'catalogue';
-          if (window.location.hash) {
-            history.pushState(null, '', window.location.pathname + window.location.search);
-          }
-          dom.gerantShell.classList.add('hidden');
-          dom.clientShell.classList.remove('hidden');
-          dom.viewDetail.classList.add('hidden');
-          dom.viewCatalogue.classList.remove('hidden');
-          renderCatalogue();
-        });
+        dom.gerantBackToClientBtn.addEventListener('click', () => navigateToCatalogue());
+        dom.gerantViewClientBtn.addEventListener('click', () => navigateToCatalogue());
 
         dom.gerantLogoutBtn.addEventListener('click', () => {
           sessionStorage.removeItem('ivoire_gerant_auth');
@@ -2950,7 +2887,7 @@
         });
         dom.mgrCopyQrLinkBtn.addEventListener('click', async () => {
           const ok = await copyTextReliable(state.gerant.currentQrUrl);
-          showToast(ok ? 'Lien QR verrouillé copié !' : state.gerant.currentQrUrl);
+          showToast(ok ? 'Lien du QR Code d\'accueil copié !' : state.gerant.currentQrUrl);
         });
         dom.mgrDownloadQrBtn.addEventListener('click', () => {
           const canvas = dom.gerantQrContainer.querySelector('canvas');
